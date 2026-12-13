@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+
+# Not part of the project: course brief, proposal and other loose PDFs in the top folder
+# (the final report PDF lives in report/ and is still included)
+/*.pdf
+data/raw_quick/

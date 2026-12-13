@@ -1,0 +1,5 @@
+# Classic textbook example. Optimum: items 1 + 2, value 220, weight 50.
+3 50
+10 60
+20 100
+30 120

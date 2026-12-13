@@ -1,0 +1,6 @@
+# Greedy-fails example (hand-checkable).
+# Optimum: B + C = 40 (weight 10). Greedy takes A (best ratio 5) and then nothing fits: 30.
+3 10
+6 30 A
+5 20 B
+5 20 C
