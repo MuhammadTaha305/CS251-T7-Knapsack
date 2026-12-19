@@ -15,16 +15,16 @@
 60 90 P05 ORS sachets x1000
 120 59 P06 Standard family tent x5
 80 62 P07 Basic tent x10
-106 62 P08 Waterproof tarpaulin sheet x20
+162 62 P08 Waterproof tarpaulin sheet x20
 65 69 P09 Mosquito nets x50
 112 45 P10 Fleece double-bed blanket x20
-93 48 P11 Budget AC blanket x30
-50 65 P12 Household first-aid kit x15
+110 48 P11 Budget AC blanket x30
+47 65 P12 Household first-aid kit x15
 80 76 P13 Basic medicine pack x40
 64 50 P14 Household water filter x8
 100 36 P15 Clothes and shoes (family set) x10
-69 40 P16 Solar camping lantern x20
-80 45 P17 Solar lamp unit with 15 L jerry can x10
+109 40 P16 Solar camping lantern x20
+80 45 P17 Large solar lantern x10
 75 63 P18 Infant formula 300 g tins x30
 109 58 P19 Wheat flour 20 kg bags x30
 100 82 P20 One-day mobile medical camp x1
@@ -35,6 +35,6 @@
 30 51 P25 Drinking water 1.5 L (small lot) x200
 48 47 P26 Standard family tent (small lot) x2
 60 56 P27 Monthly family food pack (small lot) x3
-27 46 P28 Waterproof tarpaulin (small lot) x5
-17 49 P29 Household first-aid kit (small lot) x5
+41 46 P28 Waterproof tarpaulin (small lot) x5
+16 49 P29 Household first-aid kit (small lot) x5
 28 31 P30 Fleece blanket (small lot) x5
