@@ -13,6 +13,7 @@ run so that memory tracking does not slow down the timed run).
 from __future__ import annotations
 
 import argparse
+import sys
 import time
 import tracemalloc
 
@@ -31,14 +32,21 @@ def main() -> None:
     p.add_argument("--memory", action="store_true", help="also measure peak memory")
     a = p.parse_args()
 
-    inst = read_instance(a.input)
+    try:
+        inst = read_instance(a.input)
+    except (OSError, ValueError) as e:
+        sys.exit(f"error: cannot read the instance: {e}")
     solve = SOLVERS[a.algorithm]
 
     start = time.perf_counter_ns()
-    res = solve(inst)
+    try:
+        res = solve(inst)
+    except ValueError as e:                       # e.g. exhaustive search refuses n > 30
+        sys.exit(f"error: {e}")
     elapsed_ns = time.perf_counter_ns() - start
 
-    print(f"algorithm     : {a.algorithm}")
+    kind = "heuristic, may be below the optimum" if a.algorithm == "greedy" else "exact"
+    print(f"algorithm     : {a.algorithm} ({kind})")
     print(f"input         : {a.input} (n = {inst.n}, W = {inst.capacity})")
     names = [inst.labels[i] or str(i) for i in res.items] if inst.labels else [str(i) for i in res.items]
     print(f"chosen items  : {', '.join(names) if names else '(none)'}")

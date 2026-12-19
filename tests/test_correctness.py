@@ -178,3 +178,93 @@ def test_demo_api_uses_the_same_solvers():
     assert out["table"][3][10] == 40                       # table view is sent for small inputs
     big = web_demo.solve_all(generate("uncorrelated", 25, seed=0, R=10))
     assert "skipped" in big["results"]["exhaustive"]       # exhaustive refused above n = 22
+
+
+# ------------------------------------------------------- greedy loss bound
+
+@pytest.mark.parametrize("seed", range(60))
+def test_greedy_loses_less_than_the_first_item_it_skips(seed):
+    # OPT - greedy is smaller than the value of the first item (in ratio order) that
+    # did not fit. Items heavier than W are removed first: no solution can use them.
+    family = FAMILIES[seed % len(FAMILIES)]
+    raw = generate(family, 30, seed, R=50, capacity=200)
+    keep = [i for i in range(raw.n) if raw.weights[i] <= raw.capacity]
+    case = Instance([raw.weights[i] for i in keep], [raw.values[i] for i in keep], raw.capacity)
+    room, skipped = case.capacity, None
+    for i in greedy.ratio_order(case):
+        if case.weights[i] > room:
+            skipped = i
+            break
+        room -= case.weights[i]
+    loss = dp.solve(case).total_value - greedy.solve(case).total_value
+    assert loss == 0 if skipped is None else loss < case.values[skipped]
+
+
+# ------------------------------------------------------- command line and file errors
+
+def run_cli(*args):
+    import subprocess
+    import sys
+    return subprocess.run([sys.executable, os.path.join(ROOT, "src", "run_algorithm.py"), *args],
+                          capture_output=True, text=True)
+
+
+@pytest.mark.parametrize("algorithm,value", [("exhaustive", 40), ("dp", 40), ("greedy", 30)])
+def test_command_line_reports_the_result(algorithm, value):
+    out = run_cli("--algorithm", algorithm, "--input", os.path.join(CASES, "greedy_fails.txt"), "--memory")
+    assert out.returncode == 0
+    assert f"total value   : {value}" in out.stdout
+    for field in ("algorithm", "input", "runtime", "peak memory", "feasible      : True"):
+        assert field in out.stdout
+
+
+def test_command_line_explains_bad_input(tmp_path):
+    missing = run_cli("--algorithm", "dp", "--input", str(tmp_path / "missing.txt"))
+    assert missing.returncode != 0 and "error:" in missing.stderr and "Traceback" not in missing.stderr
+    big = tmp_path / "big.txt"
+    write_instance(str(big), generate("weak", 31, seed=0, R=10))
+    refused = run_cli("--algorithm", "exhaustive", "--input", str(big))
+    assert refused.returncode != 0 and "refuses n > 30" in refused.stderr
+
+
+@pytest.mark.parametrize("text", ["", "3\n", "2 10\n1 1\n", "1 10\n5\n", "1 10\nx 5\n", "1 10\n0 5\n"])
+def test_malformed_files_rejected(tmp_path, text):
+    # empty, bad header, wrong item count, missing value, not a number, zero weight
+    path = tmp_path / "bad.txt"
+    path.write_text(text, encoding="utf-8")
+    with pytest.raises(ValueError):
+        read_instance(str(path))
+
+
+# ------------------------------------------------------- demo server over real HTTP
+
+def test_demo_server_endpoints():
+    import json
+    import threading
+    import urllib.error
+    import urllib.request
+    import web_demo
+    server = web_demo.ThreadingHTTPServer(("127.0.0.1", 0), web_demo.Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{server.server_port}"
+
+    def get(path, body=None):
+        try:
+            with urllib.request.urlopen(base + path, data=body, timeout=10) as r:
+                return r.status, r.read()
+        except urllib.error.HTTPError as e:
+            return e.code, e.read()
+
+    try:
+        assert b"0/1 Knapsack" in get("/")[1]
+        case = json.loads(get("/api/preset?name=case_study")[1])
+        status, body = get("/api/solve", json.dumps(case).encode())
+        res = json.loads(body)["results"]
+        assert status == 200 and res["greedy"]["value"] <= res["dp"]["value"]
+        assert get("/figures/fig1_small_n_runtime.png")[1].startswith(b"\x89PNG")
+        assert get("/figures/../../README.md")[0] == 404
+        assert get("/api/solve", b'{"weights": [0], "values": [1], "capacity": 5}')[0] == 400
+        assert get("/api/solve", b"not json")[0] == 400
+    finally:
+        server.shutdown()
+        server.server_close()
