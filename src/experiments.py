@@ -228,25 +228,63 @@ def exp_memory(cfg, outdir: str) -> None:
     print("  memory: done")
 
 
+def hardware() -> Dict[str, str]:
+    """Laptop model, CPU and RAM, read from the operating system ('unknown' if not available)."""
+    info = {"model": "unknown", "cpu": platform.processor() or "unknown", "ram": "unknown"}
+    try:
+        if sys.platform == "win32":
+            import ctypes
+            import winreg
+
+            def reg(path: str, name: str) -> str:
+                with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, path) as key:
+                    return str(winreg.QueryValueEx(key, name)[0]).strip()
+
+            info["model"] = reg(r"HARDWARE\DESCRIPTION\System\BIOS", "SystemProductName")
+            info["cpu"] = reg(r"HARDWARE\DESCRIPTION\System\CentralProcessor\0", "ProcessorNameString")
+            kib = ctypes.c_ulonglong(0)
+            if ctypes.windll.kernel32.GetPhysicallyInstalledSystemMemory(ctypes.byref(kib)):
+                info["ram"] = f"{kib.value / 2**20:.0f} GiB"
+        elif sys.platform == "darwin":
+            import subprocess
+
+            def sysctl(name: str) -> str:
+                return subprocess.run(["sysctl", "-n", name], capture_output=True, text=True, check=True).stdout.strip()
+
+            info["model"] = sysctl("hw.model")
+            info["cpu"] = sysctl("machdep.cpu.brand_string")
+            info["ram"] = f"{int(sysctl('hw.memsize')) / 2**30:.0f} GiB"
+        else:
+            with open("/proc/cpuinfo", encoding="utf-8") as f:
+                info["cpu"] = next((ln.split(":", 1)[1].strip() for ln in f if ln.startswith("model name")), info["cpu"])
+            info["ram"] = f"{os.sysconf('SC_PAGE_SIZE') * os.sysconf('SC_PHYS_PAGES') / 2**30:.0f} GiB"
+    except Exception:              # hardware details are a convenience; never stop an experiment for them
+        pass
+    return info
+
+
 def write_environment(outdir: str, cfg, limit_s: float, quick: bool) -> None:
     try:
         import matplotlib
         mpl = matplotlib.__version__
     except ImportError:
         mpl = "not installed"
+    hw = hardware()
     lines = [
         f"date: {time.strftime('%Y-%m-%d %H:%M:%S')}",
         f"mode: {'quick' if quick else 'full'}",
         f"platform: {platform.platform()}",
         f"machine: {platform.machine()}",
         f"processor: {platform.processor() or 'unknown'}",
+        f"laptop model: {hw['model']}",
+        f"cpu: {hw['cpu']}",
+        f"ram: {hw['ram']}",
         f"python: {sys.version.split()[0]} ({platform.python_implementation()})",
         f"matplotlib: {mpl}",
         f"settings: {cfg}",
         f"time limit per run: {limit_s} s",
         "timer: time.perf_counter_ns, gc paused during timed calls",
         "memory: tracemalloc, measured in separate untimed runs",
-        "fill in by hand: laptop model, CPU, RAM",
     ]
     with open(os.path.join(outdir, "environment.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
