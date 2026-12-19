@@ -13,6 +13,7 @@ greedy.py), called through a small JSON API:
   GET  /api/presets             list of ready-made instances
   GET  /api/preset?name=...     one preset (or a generated instance:
                                 name=random&family=strong&n=12&seed=0&R=30)
+  GET  /figures/<name>.png      a figure from results/figures
   POST /api/solve               {"weights": [...], "values": [...], "capacity": W,
                                  "labels": [...]}  ->  results of all three algorithms
 
@@ -25,7 +26,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import statistics
 import time
+import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -36,6 +39,7 @@ from generator import FAMILIES, generate
 from knapsack_io import Instance, is_feasible, read_instance
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FIGURES = os.path.join(ROOT, "results", "figures")
 PAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web", "index.html")
 
 EXHAUSTIVE_LIMIT = 22          # 2^22 subsets is about half a second in Python
@@ -67,9 +71,14 @@ def solve_all(inst: Instance) -> dict:
         if name == "dp" and (inst.n + 1) * (inst.capacity + 1) > DP_CELL_LIMIT:
             results[name] = dict(skipped="table too large for the demo (n x W above 20 million cells)")
             continue
-        start = time.perf_counter_ns()
-        res = solve(inst)
-        ns = time.perf_counter_ns() - start
+        times = []
+        while len(times) < 5:                     # median of 5 runs; slow solves are timed once
+            start = time.perf_counter_ns()
+            res = solve(inst)
+            times.append(time.perf_counter_ns() - start)
+            if times[0] > 20_000_000:
+                break
+        ns = statistics.median(times)
         results[name] = dict(items=res.items, value=res.total_value, weight=res.total_weight,
                              runtime_ms=ns / 1e6, feasible=is_feasible(inst, res))
 
@@ -109,6 +118,19 @@ class Handler(BaseHTTPRequestHandler):
                 body = f.read()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        elif url.path.startswith("/figures/"):
+            name = url.path[len("/figures/"):]
+            # only names that are really in the folder, so a path like ../x can never be opened
+            if not name.endswith(".png") or name not in os.listdir(FIGURES):
+                self.send_json(dict(error="not found"), 404)
+                return
+            with open(os.path.join(FIGURES, name), "rb") as f:
+                body = f.read()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
@@ -161,9 +183,12 @@ class Handler(BaseHTTPRequestHandler):
 def main() -> None:
     p = argparse.ArgumentParser(description="Browser demo for the 0/1 knapsack algorithms.")
     p.add_argument("--port", type=int, default=8000)
+    p.add_argument("--open", action="store_true", help="open the page in the default browser")
     a = p.parse_args()
     server = ThreadingHTTPServer(("127.0.0.1", a.port), Handler)
-    print(f"Knapsack demo running at http://localhost:{a.port}  (Ctrl+C to stop)")
+    print(f"Knapsack demo running at http://localhost:{a.port}  (Ctrl+C to stop)", flush=True)
+    if a.open:
+        webbrowser.open(f"http://localhost:{a.port}")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

@@ -31,7 +31,7 @@
   button.primary:hover { background: #2c3a4b; }
   .sep { width: 1px; align-self: stretch; background: var(--line); }
   main { display: grid; grid-template-columns: minmax(420px, 1fr) minmax(460px, 1.15fr);
-         gap: 22px; padding: 22px 32px 40px; }
+         gap: 22px; padding: 22px 32px 40px; align-items: start; }
   @media (max-width: 1050px) { main { grid-template-columns: 1fr; } }
   .panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
   .panel h2 { margin: 0 0 10px; font-size: 15px; }
@@ -87,14 +87,50 @@
   .error { color: var(--ex); font-size: 13px; margin-top: 8px; }
   footer { padding: 0 32px 26px; color: var(--muted); font-size: 12px; }
   code { font-family: var(--mono); font-size: 12px; background: #eef0f3; padding: 1px 4px; border-radius: 3px; }
+  nav { display: flex; gap: 4px; margin-top: 14px; }
+  nav button { border: none; border-radius: 0; background: none; padding: 8px 14px 10px; color: var(--muted);
+               border-bottom: 3px solid transparent; font-weight: 600; }
+  nav button[aria-selected=true] { color: var(--ink); border-bottom-color: var(--accent); }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--dp); outline-offset: 2px; }
+  header { padding-bottom: 0; }
+  .view { padding: 22px 32px 40px; }
+  .view[hidden], #solver[hidden] { display: none; }
+  .budget { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .budget input { flex: 1 1 320px; accent-color: var(--dp); padding: 0; }
+  .budget output { font: 700 26px var(--mono); min-width: 190px; }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0; }
+  .kpis .panel { padding: 13px 16px; }
+  .kpis b { display: block; font: 700 26px var(--mono); margin: 2px 0; }
+  .kpis span { font-size: 12px; color: var(--muted); }
+  table.lots { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.lots th { text-align: left; font-size: 12px; color: var(--muted); padding: 7px 8px; border-bottom: 1px solid var(--line); }
+  table.lots td { padding: 5px 8px; border-bottom: 1px solid #f0f2f5; }
+  table.lots .num { text-align: right; }
+  table.lots td.num { font-family: var(--mono); }
+  table.lots th.c, table.lots .c { text-align: center; font-weight: 700; }
+  table.lots tr.diff td { background: #fdf3e1; }
+  table.lots tr.out td { color: #98a2ad; }
+  .figs { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+  .figs figure { margin: 0; } .figs .wide { grid-column: 1 / -1; }
+  .figs img { width: 100%; max-height: 460px; object-fit: contain; display: block; }
+  .figs figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  table.dpt td.now { outline: 3px solid var(--ex); outline-offset: -2px; }
+  .step { font-size: 13px; min-height: 20px; margin-top: 8px; }
+  @media (max-width: 900px) { .figs, .kpis { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <header>
   <h1>0/1 Knapsack <span>· exhaustive search vs dynamic programming vs greedy</span></h1>
   <p>CS-251 Design and Analysis of Algorithms · Topic T7 · every result below is computed by the project's Python solvers</p>
+  <nav role="tablist">
+    <button role="tab" data-tab="solver" aria-selected="true">Solver</button>
+    <button role="tab" data-tab="relief" aria-selected="false">Flood-relief case study</button>
+    <button role="tab" data-tab="findings" aria-selected="false">Experiment results</button>
+  </nav>
 </header>
 
+<div id="solver">
 <div class="toolbar">
   <div class="field">Ready-made instance
     <select id="preset"></select>
@@ -141,6 +177,8 @@
     </div>
     <div class="panel" style="margin-top:22px" id="dpPanel" hidden>
       <h2>Dynamic-programming table <small>table[i][c] = best value using the first i items with capacity c</small></h2>
+      <button id="play">▸ Play traceback</button>
+      <div class="step" id="step"></div>
       <div class="dpwrap" id="dpTable"></div>
       <div class="legend">
         <i style="outline:2px solid var(--ink)"></i>traceback path, item left out
@@ -149,9 +187,40 @@
     </div>
   </section>
 </main>
+</div>
+
+<div class="view" id="relief" hidden>
+  <div class="panel">
+    <h2>Which of 30 supplier lots should a relief group buy?</h2>
+    <div class="budget">
+      <label for="budget">Budget</label>
+      <input id="budget" type="range" min="50000" max="600000" step="5000" value="500000">
+      <output id="budgetOut" for="budget"></output>
+    </div>
+  </div>
+  <div class="kpis" id="reliefKpis"></div>
+  <div class="panel">
+    <h2>Lots <small>highlighted rows are where the two plans differ</small></h2>
+    <table class="lots"><thead><tr><th>Lot</th><th class="num">Cost (PKR)</th><th class="num">Priority</th>
+      <th class="num">Priority per PKR 1,000</th><th class="c m-dp">DP buys</th><th class="c m-gr">Greedy buys</th></tr></thead>
+      <tbody id="lots"></tbody></table>
+  </div>
+</div>
+
+<div class="view" id="findings" hidden>
+  <div class="panel">
+    <h2>Which algorithm, when?</h2>
+    <table class="lots"><thead><tr><th>Situation</th><th>Use</th><th>Because</th></tr></thead><tbody>
+      <tr><td>About 15 items or fewer, especially if W is huge</td><td class="m-ex"><b>Exhaustive search</b></td><td>Exact, and its cost does not depend on W. Each extra item doubles the work.</td></tr>
+      <tr><td>n × W up to about 10 million table cells</td><td class="m-dp"><b>Dynamic programming</b></td><td>Exact. Time and memory grow in proportion to n × W.</td></tr>
+      <tr><td>Very large inputs, or a quick estimate</td><td class="m-gr"><b>Greedy</b></td><td>Under 1 ms for 1,000 items and usually close to optimal, but with no guarantee.</td></tr>
+    </tbody></table>
+  </div>
+  <div class="figs" id="figs"></div>
+</div>
 
 <footer>
-  Start the demo with <code>python src/web_demo.py</code>. Exhaustive search is skipped above n = 22 and the table view is shown
+  Start this page with <code>python src/web_demo.py</code>. Exhaustive search is skipped above n = 22 and the table view is shown
   only for n ≤ 16 and W ≤ 60. The command line (<code>src/run_algorithm.py</code>) is the main interface and is what the
   experiments use.
 </footer>
@@ -196,15 +265,15 @@ $("rows").addEventListener("input", e => {
   const t = e.target, i = +t.dataset.i, f = t.dataset.f;
   if (f === undefined) return;
   items[i][f] = f === "label" ? t.value : Math.max(0, parseInt(t.value || "0", 10));
-  last = null;
+  last = null; showResults();
 });
 $("rows").addEventListener("change", () => render());
 $("rows").addEventListener("click", e => {
   if (e.target.dataset.del === undefined) return;
   items.splice(+e.target.dataset.del, 1); last = null; render(); showResults();
 });
-$("addRow").onclick = () => { items.push({ label: `item ${items.length}`, w: 1, v: 1 }); last = null; render(); };
-$("cap").addEventListener("input", () => { last = null; render(); });
+$("addRow").onclick = () => { items.push({ label: `item ${items.length}`, w: 1, v: 1 }); last = null; render(); showResults(); };
+$("cap").addEventListener("input", () => { last = null; render(); showResults(); });
 
 async function loadInstance(url) {
   $("err").textContent = "";
@@ -226,7 +295,7 @@ async function run() {
 }
 
 function showResults() {
-  if (!last) { $("results").innerHTML = `<div class="empty">Edited. Press <b>Run all three</b> to solve again.</div>`; $("dpPanel").hidden = true; return; }
+  if (!last) { stopPlay(); $("results").innerHTML = `<div class="empty">Edited. Press <b>Run all three</b> to solve again.</div>`; $("dpPanel").hidden = true; return; }
   const W = last.capacity;
   const exact = ["dp", "exhaustive"].map(k => last.results[k]).find(r => r && !r.skipped);
   const best = exact ? exact.value : null;
@@ -267,6 +336,7 @@ function insight(best) {
 }
 
 function showTable() {
+  stopPlay();
   if (!last || !last.table) { $("dpPanel").hidden = true; return; }
   $("dpPanel").hidden = false;
   const T = last.table, W = last.capacity, max = Math.max(1, ...T[T.length - 1]);
@@ -277,17 +347,101 @@ function showTable() {
     html += `<tr><th class="rowh">${escapeHtml(head)}</th>` + row.map((v, c) => {
       const k = `${i},${c}`, alpha = 0.08 + 0.6 * v / max;
       const cls = onPath.has(k) ? (onPath.get(k) ? "take" : "path") : "";
-      return `<td class="${cls}" style="background:rgba(31,111,178,${alpha.toFixed(3)})">${v}</td>`;
+      return `<td id="c${i}_${c}" class="${cls}" style="background:rgba(31,111,178,${alpha.toFixed(3)})">${v}</td>`;
     }).join("") + "</tr>";
   });
   $("dpTable").innerHTML = html + "</table>";
+  focusCell(last.path[0]);                       // the traceback starts bottom right: bring it into view
 }
+
+// ---- traceback animation: follows the same path dp.traceback takes
+let timer = null;
+function focusCell(p) {
+  const cell = p && $(`c${p[0]}_${p[1]}`), box = $("dpTable");
+  if (!cell) return null;
+  box.scrollLeft = cell.offsetLeft - box.clientWidth / 2;
+  box.scrollTop = cell.offsetTop - box.clientHeight / 2;
+  return cell;
+}
+function stopPlay() {
+  clearInterval(timer); timer = null;
+  document.querySelectorAll("td.now").forEach(x => x.classList.remove("now"));
+  $("step").textContent = ""; $("play").textContent = "▸ Play traceback";
+}
+$("play").onclick = () => {
+  if (timer) { stopPlay(); return; }
+  const path = last.path; let k = 0;
+  const tick = () => {
+    document.querySelectorAll("td.now").forEach(x => x.classList.remove("now"));
+    if (k >= path.length) { stopPlay(); $("step").textContent = `Done: the items taken add up to ${fmt(last.results.dp.value)}.`; return; }
+    const [i, c, taken] = path[k++], it = items[i - 1], cell = focusCell([i, c]);
+    if (cell) cell.classList.add("now");
+    $("step").textContent = taken
+      ? `Row ${i}, capacity ${c}: ${last.table[i][c]} differs from ${last.table[i - 1][c]} above, so take ${it.label} and move to capacity ${c - it.w}.`
+      : `Row ${i}, capacity ${c}: same value as the row above, so leave ${it.label} out.`;
+  };
+  $("play").textContent = "■ Stop"; timer = setInterval(tick, 1300); tick();
+};
 
 $("run").onclick = run;
 $("loadPreset").onclick = () => loadInstance(`/api/preset?name=${$("preset").value}`);
 $("generate").onclick = () => loadInstance(`/api/preset?name=random&family=${$("family").value}&n=${$("gn").value}&R=${$("gR").value}&seed=${$("gseed").value}`);
 
+// ---- tabs
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => openTab(b.dataset.tab));
+function openTab(name) {
+  if (!$(name) || !document.querySelector(`nav [data-tab="${name}"]`)) name = "solver";
+  document.querySelectorAll("nav button").forEach(b => {
+    b.setAttribute("aria-selected", b.dataset.tab === name); $(b.dataset.tab).hidden = b.dataset.tab !== name;
+  });
+  history.replaceState(null, "", "#tab-" + name);
+  if (name === "relief" && !lots) loadRelief();
+}
+
+// ---- case study: re-solve the 30 lots at any budget
+const UNIT = 500;                                 // PKR per weight unit, as in build_case_study.py
+let lots = null, asked = 0;
+async function loadRelief() {
+  lots = await (await fetch("/api/preset?name=case_study")).json();
+  solveRelief();
+}
+$("budget").oninput = solveRelief;
+async function solveRelief() {
+  const budget = +$("budget").value, ticket = ++asked;
+  $("budgetOut").textContent = "PKR " + fmt(budget);
+  if (!lots) return;
+  const r = await fetch("/api/solve", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ weights: lots.weights, values: lots.values, labels: lots.labels, capacity: budget / UNIT }) });
+  const d = await r.json();
+  if (ticket !== asked) return;                   // a newer slider position is already being solved
+  const { dp, greedy } = d.results, gap = dp.value ? 100 * (dp.value - greedy.value) / dp.value : 0;
+  const kpi = (title, value, note, cls = "") => `<div class="panel"><span>${title}</span><b class="${cls}">${value}</b><span>${note}</span></div>`;
+  $("reliefKpis").innerHTML =
+    kpi("Dynamic programming (optimal)", fmt(dp.value), `priority from ${dp.items.length} lots · PKR ${fmt(budget - dp.weight * UNIT)} left`, "m-dp") +
+    kpi("Greedy (priority per rupee)", fmt(greedy.value), `priority from ${greedy.items.length} lots · PKR ${fmt(budget - greedy.weight * UNIT)} left`, "m-gr") +
+    kpi("Greedy shortfall", gap.toFixed(2) + "%", gap ? "priority lost by never revisiting a choice" : "greedy is optimal at this budget");
+  const a = new Set(dp.items), b = new Set(greedy.items);
+  $("lots").innerHTML = lots.labels.map((name, i) => {
+    const inA = a.has(i), inB = b.has(i);
+    return `<tr class="${inA !== inB ? "diff" : inA ? "" : "out"}"><td>${escapeHtml(name)}</td><td class="num">${fmt(lots.weights[i] * UNIT)}</td>
+      <td class="num">${lots.values[i]}</td><td class="num">${(lots.values[i] / (lots.weights[i] * UNIT / 1000)).toFixed(2)}</td>
+      <td class="c m-dp">${inA ? "✓" : ""}</td><td class="c m-gr">${inB ? "✓" : ""}</td></tr>`;
+  }).join("");
+}
+
+// ---- figures, served from results/figures
+const FIGS = [
+  ["fig1_small_n_runtime.png", "Exhaustive search takes about 4 times longer for every two extra items and falls behind DP between n = 10 and 15."],
+  ["fig3_dp_runtime_vs_W.png", "DP runtime grows in proportion to the capacity W."],
+  ["fig2_runtime_vs_n.png", "DP grows linearly in n with a slope set by W. Greedy stays under 1 ms whatever W is.", 1],
+  ["fig4_greedy_gap.png", "Greedy loses about half the value on adversarial inputs, and under 2% on average on the other families.", 1],
+  ["fig6_case_study_budget.png", "Case study: how far greedy falls short depends on the budget.", 1],
+];
+$("figs").innerHTML = FIGS.map(([f, c, wide]) =>
+  `<figure class="panel ${wide ? "wide" : ""}"><img loading="lazy" src="/figures/${f}" alt="${c}"><figcaption>${c}</figcaption></figure>`).join("");
+
 (async () => {
+  openTab(location.hash.replace("#tab-", "") || "solver");
   const d = await (await fetch("/api/presets")).json();
   $("preset").innerHTML = d.presets.map(p => `<option value="${p.name}">${p.title}</option>`).join("");
   $("family").innerHTML = d.families.map(f => `<option>${f}</option>`).join("");
