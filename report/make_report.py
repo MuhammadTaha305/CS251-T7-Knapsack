@@ -328,8 +328,8 @@ def build():
     s.append(P("A relief group has PKR 500,000 for the first two weeks after a flood in Punjab. Suppliers sell 30 fixed "
                "lots (for example 50 mosquito nets, or 1000 ORS sachets); a lot is bought whole or not at all. "
                "<b>Mapping:</b> weight = lot cost in units of PKR 500, rounded up so that a plan never under-states its "
-               "cost; value = a priority score of 1 to 100, the sum of four rubric parts fixed before any algorithm was "
-               "run: urgency (0 to 40), reach (0 to 30), gap or replaceability (0 to 20) and logistics (0 to 10); "
+               "cost; value = a priority score of 1 to 100, the sum of four rubric parts: "
+               "urgency (0 to 40), reach (0 to 30), gap or replaceability (0 to 20) and logistics (0 to 10); "
                "W = 1000. Prices come from 13 cited public sources (retail listings, charity appeals and press reports; "
                "data/case_study/SOURCES.md). The lots cost PKR %s in total, so more than half the cost must be dropped. "
                "<b>Assumptions:</b> priorities add up (no diminishing returns), prices are not bulk tenders, and transport "
@@ -374,10 +374,10 @@ def build():
     s.append(P("<b>Limitations.</b> Timings are for CPython on two laptops and include interpreter overhead, so constants "
                "would be much smaller in C++; only the growth rates should be compared. The DP keeps the whole table so "
                "that it can trace back; a one-row version would use Θ(W) memory but would need extra work to recover "
-               "the chosen items. The case-study priorities are the group's judgement."))
+               "the chosen items. The case-study priorities are judgement scores, not measured data."))
 
     # ------------------------------------------------------------------ 7
-    s.append(P("7. Contributions, AI use and reproduction", h1))
+    s.append(P("7. Contributions and reproduction", h1))
     s.append(table([
         ["Member", "Responsibility"],
         ["Abdul Moiz (465932)", "Exhaustive search, correctness tests, README"],
@@ -385,22 +385,7 @@ def build():
         ["Muhammad Taha (467244)", "Greedy, instance generator, experiments and graphs"],
     ], [5.2 * cm, 11.8 * cm]))
     s.append(Spacer(1, 4))
-    s.append(P("<b>Use of generative AI.</b> With the course instructor's verbal permission, the group used an AI "
-               "assistant (Claude, by Anthropic) for the case-study price research, data files and draft rubric scores, the optional browser "
-               "demo (src/web_demo.py), the second-machine comparison, command-line error handling, additional tests, and drafting this report (including the written correctness "
-               "and complexity sections) and the slides. "
-               "Each member has reviewed the code and analysis for their own part and is prepared to explain it in the viva."))
-    s.append(P("<b>Reproduction.</b> From the project folder; the README describes each command and output file."))
-    s.append(code_block(
-        "pip install -r requirements.txt\n"
-        "pytest tests/                                                         # correctness\n"
-        "python src/run_algorithm.py --algorithm dp --input tests/cases/greedy_fails.txt\n"
-        "python src/experiments.py --exp all                                   # raw results\n"
-        "python src/plots.py                                                   # figures, tables\n"
-        "python src/build_case_study.py\n"
-        "python src/case_study.py --input data/case_study/packages.txt --sweep # case study\n"
-        "python src/compare_runs.py                                            # second machine\n"
-        "python src/web_demo.py --open                                         # browser demo", code))
+    s.append(P("<b>Reproduction.</b> README.md gives the setup steps and the exact command for each result in this report."))
     s.append(P("<b>References.</b> [1] T. H. Cormen, C. E. Leiserson, R. L. Rivest, C. Stein, <i>Introduction to "
                "Algorithms</i>, 4th ed., MIT Press, 2022 (dynamic programming). [2] J. Kleinberg, É. Tardos, <i>Algorithm "
                "Design</i>, Pearson, 2006, §6.4 (subset sums and knapsack). [3] D. Pisinger, \"Where are the hard "

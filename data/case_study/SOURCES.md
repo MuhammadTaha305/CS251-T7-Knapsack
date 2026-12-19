@@ -26,7 +26,7 @@ separate purchases, so the planner can buy one, both or neither.
 | logistics | 0-10 | shelf life, weight, ease of storage and distribution |
 
 The four part-scores for every lot are in `packages.csv`; `src/build_case_study.py` adds them up.
-The scores are the group's judgement, made before running any algorithm.
+The scores are judgements, not measured data; change them in the CSV and re-run to see the effect.
 
 **Assumptions and limits.** Priorities add up (no diminishing returns: a second lot of ORS counts as much
 as the first). Prices are single retail or appeal prices at the date checked, not bulk tenders; flood-time
