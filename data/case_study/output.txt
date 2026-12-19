@@ -1,0 +1,59 @@
+Case study: data/case_study/packages.txt
+packages: 30, budget: PKR 500,000 (W = 1000)
+
+Validation:
+    [PASS] DP equals exhaustive on the first 20 packages
+    [PASS] DP answer within budget and totals correct
+    [PASS] Greedy answer within budget and totals correct
+    [PASS] Greedy does not beat DP
+
+Optimal purchase (dynamic programming):
+    P03 Drinking water 1.5 L bottles x600    PKR     45,000   priority  72
+    P04 Water purification tablets (20-tab pack) x100 PKR     16,000   priority  90
+    P05 ORS sachets x1000                    PKR     30,000   priority  90
+    P07 Basic tent x10                       PKR     40,000   priority  62
+    P09 Mosquito nets x50                    PKR     32,500   priority  69
+    P12 Household first-aid kit x15          PKR     25,000   priority  65
+    P13 Basic medicine pack x40              PKR     40,000   priority  76
+    P14 Household water filter x8            PKR     32,000   priority  50
+    P18 Infant formula 300 g tins x30        PKR     37,500   priority  63
+    P20 One-day mobile medical camp x1       PKR     50,000   priority  82
+    P21 Large first-aid box (F-800) x10      PKR     21,500   priority  56
+    P22 Water purification tablets (small lot) x30 PKR      5,000   priority  64
+    P23 ORS sachets (small lot) x300         PKR      9,000   priority  64
+    P24 Mosquito nets (small lot) x15        PKR     10,000   priority  49
+    P25 Drinking water 1.5 L (small lot) x200 PKR     15,000   priority  51
+    P26 Standard family tent (small lot) x2  PKR     24,000   priority  47
+    P27 Monthly family food pack (small lot) x3 PKR     30,000   priority  56
+    P28 Waterproof tarpaulin (small lot) x5  PKR     13,500   priority  46
+    P29 Household first-aid kit (small lot) x5 PKR      8,500   priority  49
+    P30 Fleece blanket (small lot) x5        PKR     14,000   priority  31
+    TOTAL                                    PKR    498,500   priority 1232
+    leftover budget: PKR 1,500
+
+Greedy purchase (value per rupee):
+    P03 Drinking water 1.5 L bottles x600    PKR     45,000   priority  72
+    P04 Water purification tablets (20-tab pack) x100 PKR     16,000   priority  90
+    P05 ORS sachets x1000                    PKR     30,000   priority  90
+    P07 Basic tent x10                       PKR     40,000   priority  62
+    P09 Mosquito nets x50                    PKR     32,500   priority  69
+    P12 Household first-aid kit x15          PKR     25,000   priority  65
+    P13 Basic medicine pack x40              PKR     40,000   priority  76
+    P14 Household water filter x8            PKR     32,000   priority  50
+    P18 Infant formula 300 g tins x30        PKR     37,500   priority  63
+    P20 One-day mobile medical camp x1       PKR     50,000   priority  82
+    P21 Large first-aid box (F-800) x10      PKR     21,500   priority  56
+    P22 Water purification tablets (small lot) x30 PKR      5,000   priority  64
+    P23 ORS sachets (small lot) x300         PKR      9,000   priority  64
+    P24 Mosquito nets (small lot) x15        PKR     10,000   priority  49
+    P25 Drinking water 1.5 L (small lot) x200 PKR     15,000   priority  51
+    P26 Standard family tent (small lot) x2  PKR     24,000   priority  47
+    P27 Monthly family food pack (small lot) x3 PKR     30,000   priority  56
+    P28 Waterproof tarpaulin (small lot) x5  PKR     13,500   priority  46
+    P29 Household first-aid kit (small lot) x5 PKR      8,500   priority  49
+    P30 Fleece blanket (small lot) x5        PKR     14,000   priority  31
+    TOTAL                                    PKR    498,500   priority 1232
+    leftover budget: PKR 1,500
+    greedy is 0.00% below the optimum in total priority
+    bought only in the optimal plan: (none)
+    bought only in the greedy plan : (none)
