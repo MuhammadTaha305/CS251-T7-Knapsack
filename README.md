@@ -172,16 +172,6 @@ Experiments were run on an Apple Silicon laptop (arm64), macOS 26.6.1, CPython 3
 full details in `data/raw/environment.txt`. The repeat run used an HP OmniBook X Flip 14 (Intel Core Ultra 7
 256V, 16 GiB RAM), Windows 11, CPython 3.14.2; see `data/replication_windows/environment.txt`.
 
-## Use of AI assistance
-
-With Dr. Adnan Rashid's verbal permission, the group used an AI assistant (Claude, by Anthropic) for part of
-this project: the case-study price research, data files and draft rubric scores (`data/case_study/`, `src/build_case_study.py`,
-the `--sweep` option of `src/case_study.py`), the optional browser demo (`src/web_demo.py`, `src/web/`), the
-extra tests, the second-machine comparison (`src/compare_runs.py`), the command-line error messages, the final report (including its written correctness and complexity sections,
-`report/make_report.py`) and the presentation slides (`report/make_slides.py`). The algorithms, CLI, generator, experiment runner,
-plots and the original tests were written by the group. Each member has reviewed the work for their own
-part and is prepared to explain it in the viva.
-
 ## Sources
 
 - Case-study prices: S1-S13 in `data/case_study/SOURCES.md`.
