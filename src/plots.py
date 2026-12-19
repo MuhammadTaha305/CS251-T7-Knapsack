@@ -180,7 +180,7 @@ def plot_quality(raw: str, figdir: str, tabdir: str) -> None:
         ax.grid(True, alpha=0.3)
         ax.legend(title="Input family")
     fig.suptitle("How far greedy falls short of the optimum (W = 1,000, 5 instances per point)")
-    save(fig, os.path.join(figdir, "fig4_greedy_gap.png"))
+    save(fig, os.path.join(figdir, "fig5_greedy_gap.png"))
 
 
 def plot_memory(raw: str, figdir: str, tabdir: str) -> None:
@@ -203,7 +203,7 @@ def plot_memory(raw: str, figdir: str, tabdir: str) -> None:
     ax.set_title("Dynamic programming peak memory")
     ax.grid(True, alpha=0.3)
     ax.legend()
-    save(fig, os.path.join(figdir, "fig5_dp_memory.png"))
+    save(fig, os.path.join(figdir, "fig4_dp_memory.png"))
 
 
 def main() -> None:
