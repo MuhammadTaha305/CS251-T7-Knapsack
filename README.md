@@ -16,10 +16,10 @@ Group XX · BSCS-13A · Fall 2026 · Submitted to Dr. Adnan Rashid · Coordinato
 | What | Where |
 | --- | --- |
 | Final report (7 pages) | `report/CS251_T7_Knapsack_Report.pdf` (rebuild: `python report/make_report.py`) |
-| Presentation (8 slides, speaker notes) | `report/CS251_T7_Knapsack_Slides.pptx` |
+| Presentation (8 slides, speaker notes) | `report/CS251_T7_Knapsack_Slides.pptx` (rebuild: `python report/make_slides.py`) |
 | Source code | `src/` |
 | Correctness tests and hand-checkable inputs | `tests/`, `tests/cases/` |
-| Raw experiment results and environment | `data/raw/` |
+| Raw experiment results and environment | `data/raw/`; repeat run on a second laptop in `data/replication_windows/` |
 | Case-study input, sources and validated output | `data/case_study/` |
 | Figures and summary tables | `results/figures/`, `results/tables/` |
 
@@ -27,11 +27,12 @@ Group XX · BSCS-13A · Fall 2026 · Submitted to Dr. Adnan Rashid · Coordinato
 
 | Question | Answer | Evidence |
 | --- | --- | --- |
-| Are the exact methods correct? | DP equals exhaustive search on 1000/1000 random instances; all 331 tests pass | `data/raw/correctness.csv`, `pytest tests/` |
+| Are the exact methods correct? | DP equals exhaustive search on 1000/1000 random instances; all 402 tests pass | `data/raw/correctness.csv`, `pytest tests/` |
 | How fast does exhaustive search grow? | ×4 per two extra items; 400 ms at n = 22 | Fig. 1 |
-| How does DP scale? | Linear in n and in W (≈ 40 ns per cell); 77 MiB at n = 1000, W = 10,000 | Fig. 2, 3, 5 |
-| How good is greedy? | < 2% below optimal on random families; ≈ 50% below on adversarial inputs | Fig. 4 |
-| Case study | DP buys 20 relief lots for PKR 498,500; greedy is up to 5.5% worse at other budgets | Fig. 6, `data/case_study/output.txt` |
+| How does DP scale? | Linear in n and in W (≈ 40 ns per cell); 77 MiB at n = 1000, W = 10,000 | Fig. 2, 3, 4 |
+| How good is greedy? | On average < 2% below optimal on random families; ≈ 50% below on adversarial inputs | Fig. 5 |
+| Do results hold on another machine? | Same 2,325 answers; growth ratios match theory on both laptops | `results/tables/replication.csv` |
+| Case study | DP buys 20 relief lots for PKR 498,500; greedy falls 2.90% short at that budget and up to 3.98% at others | Fig. 6, `data/case_study/output.txt` |
 
 ## Folder layout
 
@@ -51,7 +52,7 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-`requirements.txt` lists matplotlib and pytest (needed) and reportlab (only to rebuild the report PDF).
+`requirements.txt` lists matplotlib and pytest (needed) and reportlab and python-pptx (only to rebuild the report and slides).
 
 ## Input file format
 
@@ -79,15 +80,23 @@ Make a random input file: `python src/generator.py --family strong --n 50 --seed
 ## Browser demo (optional)
 
 ```
-python src/web_demo.py           # then open http://localhost:8000
+python src/web_demo.py --open    # opens http://localhost:8000
 ```
 
-![Demo: greedy loses on an adversarial instance](report/assets/demo_screenshot.png)
+![Solver tab: the three algorithms side by side with the DP table](report/assets/demo_screenshot.png)
 
-A local page for the live demonstration. Load a preset (textbook, greedy-fails, case study) or generate any
+![Case-study tab: DP and greedy plans at any budget](report/assets/demo_case_study.png)
+
+A local page for the live demonstration, with three tabs.
+
+- **Solver.** Load a preset (textbook, greedy-fails, case study) or generate any
 family, edit items and W, and run all three algorithms side by side. It shows each algorithm's value,
-capacity use and runtime, says why greedy fell short, and draws the DP table with its traceback path for
-small inputs. Standard library only; the page calls the same `exhaustive.py`, `dp.py` and `greedy.py`
+capacity use and runtime, says why greedy fell short, draws the DP table for small inputs and plays the
+traceback step by step.
+- **Flood-relief case study.** Move the budget slider to re-solve the 30 lots and see where the two plans differ.
+- **Experiment results.** The figures and the final recommendation.
+
+Standard library only; the page calls the same `exhaustive.py`, `dp.py` and `greedy.py`
 used everywhere else, and listens on 127.0.0.1 only. The brief awards no marks for a GUI, so the command
 line remains the main interface.
 
@@ -97,9 +106,9 @@ line remains the main interface.
 pytest tests/
 ```
 
-331 tests: no items, zero capacity, one item, an exact fit, an oversized item, ties, the greedy tie rule, a
+402 tests: no items, zero capacity, one item, an exact fit, an oversized item, ties, the greedy tie rule, a
 greedy-fails case, a textbook case, 300 random DP-vs-exhaustive cross-checks, the generator, the file reader,
-invalid input, the case-study rebuild and the demo API.
+malformed files, the greedy loss bound, the command line, the case-study rebuild and the demo server.
 
 ## Reproducing the experiments
 
@@ -117,6 +126,13 @@ n = 50, 100, 200, 500, 1000 and W = 1000, 5000, 10000; five families (uncorrelat
 subset_sum, adversarial); 5 instances per setting (seeds 0-4) x 5 timed runs; median reported;
 60 s limit per run. Only `solve()` is timed (perf_counter_ns, garbage collector paused);
 generation, file I/O and plotting are not. Peak memory uses tracemalloc in separate runs.
+
+To repeat the run on another computer and compare it with ours:
+
+```
+python src/experiments.py --exp all --out data/my_run
+python src/compare_runs.py --second data/my_run
+```
 
 | Raw file | Contents |
 | --- | --- |
@@ -153,15 +169,16 @@ name the brief asks for (`CS251_Project_GroupXX_TopicID.zip`).
 ## Environment
 
 Experiments were run on an Apple Silicon laptop (arm64), macOS 26.6.1, CPython 3.14.6, matplotlib 3.11.2;
-full details in `data/raw/environment.txt`. Add the laptop model, CPU and RAM there before submitting.
+full details in `data/raw/environment.txt`. The repeat run used an HP OmniBook X Flip 14 (Intel Core Ultra 7
+256V, 16 GiB RAM), Windows 11, CPython 3.14.2; see `data/replication_windows/environment.txt`.
 
 ## Use of AI assistance
 
 With Dr. Adnan Rashid's verbal permission, the group used an AI assistant (Claude, by Anthropic) for part of
-this project: the case-study price research and data files (`data/case_study/`, `src/build_case_study.py`,
+this project: the case-study price research, data files and draft rubric scores (`data/case_study/`, `src/build_case_study.py`,
 the `--sweep` option of `src/case_study.py`), the optional browser demo (`src/web_demo.py`, `src/web/`), the
-extra tests for those parts, the final report (including its written correctness and complexity sections,
-`report/make_report.py`) and the presentation slides. The algorithms, CLI, generator, experiment runner,
+extra tests, the second-machine comparison (`src/compare_runs.py`), the command-line error messages, the final report (including its written correctness and complexity sections,
+`report/make_report.py`) and the presentation slides (`report/make_slides.py`). The algorithms, CLI, generator, experiment runner,
 plots and the original tests were written by the group. Each member has reviewed the work for their own
 part and is prepared to explain it in the viva.
 
@@ -171,4 +188,4 @@ part and is prepared to explain it in the viva.
 - T. H. Cormen, C. E. Leiserson, R. L. Rivest, C. Stein, *Introduction to Algorithms*, 4th ed., MIT Press, 2022.
 - J. Kleinberg, É. Tardos, *Algorithm Design*, Pearson, 2006, §6.4.
 - D. Pisinger, "Where are the hard knapsack problems?", *Computers & Operations Research* 32(9), 2005.
-- Libraries: matplotlib (figures), pytest (tests), reportlab (report PDF).
+- Libraries: matplotlib (figures), pytest (tests), reportlab (report PDF), python-pptx (slides).
