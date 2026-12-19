@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0/1 Knapsack: Exhaustive vs DP vs Greedy</title>
+<style>
+  :root {
+    --ink: #1b2430; --muted: #5d6b7a; --line: #dfe4ea; --paper: #f6f4ef; --card: #ffffff;
+    --ex: #b03a2e; --dp: #1f6fb2; --gr: #1e8449; --accent: #c77d14;
+    --ex-soft: #f6e3e1; --dp-soft: #e1edf8; --gr-soft: #e2f2e8;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+         font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { padding: 22px 32px 14px; border-bottom: 1px solid var(--line); background: var(--card); }
+  header h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
+  header h1 span { font-weight: 400; color: var(--muted); }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: end; padding: 14px 32px;
+             background: var(--card); border-bottom: 1px solid var(--line); }
+  .field { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
+  select, input { font: inherit; color: var(--ink); padding: 6px 8px; border: 1px solid var(--line);
+                  border-radius: 6px; background: #fff; }
+  input[type=number] { width: 84px; font-family: var(--mono); }
+  button { font: inherit; padding: 7px 14px; border-radius: 6px; border: 1px solid var(--line);
+           background: #fff; cursor: pointer; }
+  button:hover { border-color: #b9c2cc; }
+  button.primary { background: var(--ink); color: #fff; border-color: var(--ink); font-weight: 600; }
+  button.primary:hover { background: #2c3a4b; }
+  .sep { width: 1px; align-self: stretch; background: var(--line); }
+  main { display: grid; grid-template-columns: minmax(420px, 1fr) minmax(460px, 1.15fr);
+         gap: 22px; padding: 22px 32px 40px; }
+  @media (max-width: 1050px) { main { grid-template-columns: 1fr; } }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .panel h2 { margin: 0 0 10px; font-size: 15px; }
+  .panel h2 small { font-weight: 400; color: var(--muted); }
+  .title { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  table.items { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.items th { text-align: left; font-weight: 600; color: var(--muted); font-size: 11px;
+                   text-transform: uppercase; letter-spacing: .04em; padding: 6px 4px;
+                   border-bottom: 1px solid var(--line); position: sticky; top: 0; background: #fff; }
+  table.items td { padding: 3px 4px; border-bottom: 1px solid #f0f2f5; }
+  table.items input { width: 100%; padding: 3px 6px; border-color: transparent; }
+  table.items td.lab { min-width: 230px; }
+  table.items input:hover, table.items input:focus { border-color: var(--line); }
+  table.items input.num { width: 70px; text-align: right; }
+  td.ratio { font-family: var(--mono); color: var(--muted); text-align: right; }
+  td.mark { text-align: center; width: 30px; font-weight: 700; }
+  th.mark { text-align: center !important; }
+  .m-ex { color: var(--ex); } .m-dp { color: var(--dp); } .m-gr { color: var(--gr); }
+  tr.oversize td { opacity: .5; }
+  .del { border: none; background: none; color: #a0a9b3; cursor: pointer; padding: 0 4px; font-size: 16px; }
+  .del:hover { color: var(--ex); }
+  .scroll { max-height: 520px; overflow: auto; }
+  .row-actions { display: flex; justify-content: space-between; margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 700px) { .cards { grid-template-columns: 1fr; } }
+  .card { border: 1px solid var(--line); border-radius: 9px; padding: 12px 13px; border-top: 4px solid; }
+  .card.ex { border-top-color: var(--ex); } .card.dp { border-top-color: var(--dp); } .card.gr { border-top-color: var(--gr); }
+  .card h3 { margin: 0; font-size: 13px; }
+  .card .kind { font-size: 11px; color: var(--muted); }
+  .card .big { font-size: 30px; font-weight: 700; font-family: var(--mono); margin: 6px 0 0; letter-spacing: -.02em; }
+  .card .big small { font-size: 12px; font-weight: 400; color: var(--muted); font-family: inherit; }
+  .card .meta { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 20px; margin-top: 7px; }
+  .badge.ok { background: var(--gr-soft); color: var(--gr); }
+  .badge.gap { background: #fdf0dc; color: var(--accent); }
+  .badge.skip { background: #eef0f3; color: var(--muted); }
+  .bar { height: 14px; border-radius: 4px; background: #eef0f3; margin: 9px 0 3px; display: flex; overflow: hidden; }
+  .bar div { height: 100%; border-right: 1px solid rgba(255,255,255,.8); }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; max-height: 120px; overflow: auto; }
+  .chip { font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #f1f3f6; }
+  .insight { margin-top: 14px; padding: 11px 13px; border-left: 3px solid var(--accent); background: #fdf8ef;
+             font-size: 13px; border-radius: 0 6px 6px 0; }
+  .empty { color: var(--muted); font-size: 13px; padding: 26px 0; text-align: center; }
+  .dpwrap { overflow: auto; margin-top: 8px; max-height: 460px; }
+  table.dpt { border-collapse: collapse; font-family: var(--mono); font-size: 11px; }
+  table.dpt td, table.dpt th { width: 30px; min-width: 30px; height: 22px; text-align: center; border: 1px solid #fff; }
+  table.dpt th { color: var(--muted); font-weight: 400; background: #fff; position: sticky; top: 0; }
+  table.dpt th.rowh { position: sticky; left: 0; text-align: right; padding-right: 6px; width: auto; white-space: nowrap; }
+  table.dpt td.path { outline: 2px solid var(--ink); outline-offset: -2px; font-weight: 700; }
+  table.dpt td.take { outline: 2px solid var(--accent); outline-offset: -2px; font-weight: 700; }
+  .legend { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; vertical-align: -2px; margin: 0 4px 0 10px; }
+  .error { color: var(--ex); font-size: 13px; margin-top: 8px; }
+  footer { padding: 0 32px 26px; color: var(--muted); font-size: 12px; }
+  code { font-family: var(--mono); font-size: 12px; background: #eef0f3; padding: 1px 4px; border-radius: 3px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>0/1 Knapsack <span>· exhaustive search vs dynamic programming vs greedy</span></h1>
+  <p>CS-251 Design and Analysis of Algorithms · Topic T7 · every result below is computed by the project's Python solvers</p>
+</header>
+
+<div class="toolbar">
+  <div class="field">Ready-made instance
+    <select id="preset"></select>
+  </div>
+  <button id="loadPreset">Load</button>
+  <div class="sep"></div>
+  <div class="field">Generate family <select id="family"></select></div>
+  <div class="field">n <input id="gn" type="number" value="12" min="2" max="40"></div>
+  <div class="field">R (max weight) <input id="gR" type="number" value="30" min="1" max="10000"></div>
+  <div class="field">seed <input id="gseed" type="number" value="0" min="0"></div>
+  <button id="generate">Generate</button>
+  <div class="sep"></div>
+  <div class="field">Capacity W <input id="cap" type="number" value="50" min="0"></div>
+  <button class="primary" id="run">Run all three ▸</button>
+</div>
+
+<main>
+  <section class="panel">
+    <h2>Items <small id="itemCount"></small></h2>
+    <div class="title" id="instTitle"></div>
+    <div class="scroll">
+      <table class="items">
+        <thead><tr>
+          <th>#</th><th>Label</th><th style="text-align:right">Weight</th><th style="text-align:right">Value</th>
+          <th style="text-align:right">v / w</th>
+          <th class="mark m-ex" title="chosen by exhaustive search">EX</th>
+          <th class="mark m-dp" title="chosen by dynamic programming">DP</th>
+          <th class="mark m-gr" title="chosen by greedy">GR</th><th></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="row-actions">
+      <button id="addRow">+ Add item</button>
+      <span>Faded rows are heavier than W and can never be chosen.</span>
+    </div>
+    <div class="error" id="err"></div>
+  </section>
+
+  <section>
+    <div class="panel">
+      <h2>Results</h2>
+      <div id="results"><div class="empty">Load or generate an instance, then press <b>Run all three</b>.</div></div>
+    </div>
+    <div class="panel" style="margin-top:22px" id="dpPanel" hidden>
+      <h2>Dynamic-programming table <small>table[i][c] = best value using the first i items with capacity c</small></h2>
+      <div class="dpwrap" id="dpTable"></div>
+      <div class="legend">
+        <i style="outline:2px solid var(--ink)"></i>traceback path, item left out
+        <i style="outline:2px solid var(--accent)"></i>traceback path, item taken (value changed from the row above)
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Start the demo with <code>python src/web_demo.py</code>. Exhaustive search is skipped above n = 22 and the table view is shown
+  only for n ≤ 16 and W ≤ 60. The command line (<code>src/run_algorithm.py</code>) is the main interface and is what the
+  experiments use.
+</footer>
+
+<script>
+const ALGOS = [
+  { key: "exhaustive", cls: "ex", name: "Exhaustive search", kind: "exact · O(2ⁿ) subsets" },
+  { key: "dp", cls: "dp", name: "Dynamic programming", kind: "exact · O(nW) table" },
+  { key: "greedy", cls: "gr", name: "Greedy by v / w", kind: "heuristic · O(n log n)" },
+];
+const PALETTE = ["#4e79a7","#f28e2b","#59a14f","#e15759","#76b7b2","#edc948","#b07aa1","#ff9da7","#9c755f","#bab0ac"];
+let items = [];          // {label, w, v}
+let last = null;         // last solve response
+
+const $ = id => document.getElementById(id);
+const fmt = x => x.toLocaleString("en-US");
+
+function render() {
+  const W = +$("cap").value;
+  $("itemCount").textContent = `(${items.length})`;
+  const chosen = {};
+  if (last) for (const a of ALGOS) chosen[a.key] = new Set((last.results[a.key] || {}).items || []);
+  $("rows").innerHTML = items.map((it, i) => {
+    const mark = k => chosen[k] && chosen[k].has(i) ? "✓" : "";
+    const ratio = it.w > 0 ? (it.v / it.w).toFixed(2) : "–";
+    return `<tr class="${it.w > W ? "oversize" : ""}">
+      <td style="color:var(--muted)">${i}</td>
+      <td class="lab"><input data-i="${i}" data-f="label" title="${escapeHtml(it.label)}" value="${escapeHtml(it.label)}"></td>
+      <td style="text-align:right"><input class="num" type="number" min="1" data-i="${i}" data-f="w" value="${it.w}"></td>
+      <td style="text-align:right"><input class="num" type="number" min="0" data-i="${i}" data-f="v" value="${it.v}"></td>
+      <td class="ratio">${ratio}</td>
+      <td class="mark m-ex">${mark("exhaustive")}</td><td class="mark m-dp">${mark("dp")}</td><td class="mark m-gr">${mark("greedy")}</td>
+      <td><button class="del" data-del="${i}" title="remove">×</button></td></tr>`;
+  }).join("");
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+$("rows").addEventListener("input", e => {
+  const t = e.target, i = +t.dataset.i, f = t.dataset.f;
+  if (f === undefined) return;
+  items[i][f] = f === "label" ? t.value : Math.max(0, parseInt(t.value || "0", 10));
+  last = null;
+});
+$("rows").addEventListener("change", () => render());
+$("rows").addEventListener("click", e => {
+  if (e.target.dataset.del === undefined) return;
+  items.splice(+e.target.dataset.del, 1); last = null; render(); showResults();
+});
+$("addRow").onclick = () => { items.push({ label: `item ${items.length}`, w: 1, v: 1 }); last = null; render(); };
+$("cap").addEventListener("input", () => { last = null; render(); });
+
+async function loadInstance(url) {
+  $("err").textContent = "";
+  const r = await fetch(url); const d = await r.json();
+  if (d.error) { $("err").textContent = d.error; return; }
+  items = d.weights.map((w, i) => ({ label: d.labels[i] || `item ${i}`, w, v: d.values[i] }));
+  $("cap").value = d.capacity; $("instTitle").textContent = d.title;
+  last = null; render(); await run();
+}
+
+async function run() {
+  $("err").textContent = "";
+  const body = { weights: items.map(x => x.w), values: items.map(x => x.v), labels: items.map(x => x.label),
+                 capacity: +$("cap").value };
+  const r = await fetch("/api/solve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const d = await r.json();
+  if (d.error) { $("err").textContent = "Cannot solve: " + d.error; return; }
+  last = d; render(); showResults(); showTable();
+}
+
+function showResults() {
+  if (!last) { $("results").innerHTML = `<div class="empty">Edited. Press <b>Run all three</b> to solve again.</div>`; $("dpPanel").hidden = true; return; }
+  const W = last.capacity;
+  const exact = ["dp", "exhaustive"].map(k => last.results[k]).find(r => r && !r.skipped);
+  const best = exact ? exact.value : null;
+  const cards = ALGOS.map(a => {
+    const r = last.results[a.key];
+    if (r.skipped) return `<div class="card ${a.cls}"><h3>${a.name}</h3><div class="kind">${a.kind}</div>
+      <div class="big">–</div><span class="badge skip">skipped</span><div class="meta" style="margin-top:6px">${r.skipped}</div></div>`;
+    let badge = "";
+    if (best !== null) {
+      badge = r.value === best ? `<span class="badge ok">optimal</span>`
+        : `<span class="badge gap">${(100 * (best - r.value) / best).toFixed(2)}% below optimum</span>`;
+    }
+    const segs = r.items.map(i => `<div title="${escapeHtml(items[i].label)} (w ${items[i].w})"
+        style="width:${100 * items[i].w / Math.max(W, 1)}%;background:${PALETTE[i % PALETTE.length]}"></div>`).join("");
+    const chips = r.items.map(i => `<span class="chip">${escapeHtml(items[i].label)}</span>`).join("") || `<span class="chip">(none)</span>`;
+    return `<div class="card ${a.cls}"><h3>${a.name}</h3><div class="kind">${a.kind}</div>
+      <div class="big">${fmt(r.value)} <small>value</small></div>
+      <div class="bar">${segs}</div>
+      <div class="meta">weight ${fmt(r.weight)} / ${fmt(W)} · ${r.runtime_ms < 1 ? (r.runtime_ms * 1000).toFixed(0) + " µs" : r.runtime_ms.toFixed(2) + " ms"}</div>
+      ${badge}<div class="chips">${chips}</div></div>`;
+  }).join("");
+  $("results").innerHTML = `<div class="cards">${cards}</div>${insight(best)}`;
+}
+
+function insight(best) {
+  const g = last.results.greedy, d = last.results.dp;
+  if (!g || g.skipped || best === null) return "";
+  if (g.value === best) return `<div class="insight">Greedy found an optimal answer here. That is common on random inputs,
+    but not guaranteed. Try the <b>Greedy fails</b> preset or the <b>adversarial</b> family.</div>`;
+  const ref = d && !d.skipped ? d : last.results.exhaustive;
+  const gs = new Set(g.items), os = new Set(ref.items);
+  const onlyG = g.items.filter(i => !os.has(i)).map(i => items[i].label);
+  const onlyO = ref.items.filter(i => !gs.has(i)).map(i => items[i].label);
+  return `<div class="insight">Greedy reaches ${fmt(g.value)} instead of ${fmt(best)}. Following the value-per-weight
+    order, it took <b>${onlyG.map(escapeHtml).join(", ") || "nothing extra"}</b>, which the optimum does not use. After that,
+    <b>${onlyO.map(escapeHtml).join(", ")}</b> no longer fit, and ${fmt(last.capacity - g.weight)} capacity was left unused.
+    Greedy never goes back on a choice; the exact methods consider every combination.</div>`;
+}
+
+function showTable() {
+  if (!last || !last.table) { $("dpPanel").hidden = true; return; }
+  $("dpPanel").hidden = false;
+  const T = last.table, W = last.capacity, max = Math.max(1, ...T[T.length - 1]);
+  const onPath = new Map(last.path.map(([i, c, t]) => [`${i},${c}`, t]));
+  let html = `<table class="dpt"><tr><th class="rowh">i \\ c</th>${[...Array(W + 1).keys()].map(c => `<th>${c}</th>`).join("")}</tr>`;
+  T.forEach((row, i) => {
+    const head = i === 0 ? "0 (none)" : `${i} · w${items[i - 1].w} v${items[i - 1].v}`;
+    html += `<tr><th class="rowh">${escapeHtml(head)}</th>` + row.map((v, c) => {
+      const k = `${i},${c}`, alpha = 0.08 + 0.6 * v / max;
+      const cls = onPath.has(k) ? (onPath.get(k) ? "take" : "path") : "";
+      return `<td class="${cls}" style="background:rgba(31,111,178,${alpha.toFixed(3)})">${v}</td>`;
+    }).join("") + "</tr>";
+  });
+  $("dpTable").innerHTML = html + "</table>";
+}
+
+$("run").onclick = run;
+$("loadPreset").onclick = () => loadInstance(`/api/preset?name=${$("preset").value}`);
+$("generate").onclick = () => loadInstance(`/api/preset?name=random&family=${$("family").value}&n=${$("gn").value}&R=${$("gR").value}&seed=${$("gseed").value}`);
+
+(async () => {
+  const d = await (await fetch("/api/presets")).json();
+  $("preset").innerHTML = d.presets.map(p => `<option value="${p.name}">${p.title}</option>`).join("");
+  $("family").innerHTML = d.families.map(f => `<option>${f}</option>`).join("");
+  $("preset").value = "greedy_fails";
+  loadInstance("/api/preset?name=greedy_fails");
+})();
+</script>
+</body>
+</html>
