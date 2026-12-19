@@ -142,3 +142,39 @@ def test_file_round_trip(tmp_path):
 def test_invalid_instances_rejected(bad):
     with pytest.raises(ValueError):
         bad.validate()
+
+
+# ------------------------------------------------------- case study and demo
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def test_case_study_file_matches_csv(tmp_path):
+    # Rebuilding packages.txt from packages.csv must give the committed file's numbers.
+    import subprocess
+    import sys
+    out = tmp_path / "packages.txt"
+    subprocess.run([sys.executable, os.path.join(ROOT, "src", "build_case_study.py"), "--out", str(out)],
+                   check=True, capture_output=True)
+    built = read_instance(str(out))
+    committed = read_instance(os.path.join(ROOT, "data", "case_study", "packages.txt"))
+    assert (built.weights, built.values, built.capacity) == (committed.weights, committed.values, committed.capacity)
+    assert built.capacity == 1000 and built.n == 30
+
+
+def test_case_study_exact_methods_agree():
+    full = read_instance(os.path.join(ROOT, "data", "case_study", "packages.txt"))
+    first20 = Instance(full.weights[:20], full.values[:20], full.capacity)
+    assert dp.solve(first20).total_value == exhaustive.solve(first20).total_value
+    best = dp.solve(full)
+    assert is_feasible(full, best) and best.total_weight <= 1000
+
+
+def test_demo_api_uses_the_same_solvers():
+    import web_demo
+    out = web_demo.solve_all(inst([6, 5, 5], [30, 20, 20], 10))
+    r = out["results"]
+    assert r["dp"]["value"] == r["exhaustive"]["value"] == 40 and r["greedy"]["value"] == 30
+    assert out["table"][3][10] == 40                       # table view is sent for small inputs
+    big = web_demo.solve_all(generate("uncorrelated", 25, seed=0, R=10))
+    assert "skipped" in big["results"]["exhaustive"]       # exhaustive refused above n = 22
