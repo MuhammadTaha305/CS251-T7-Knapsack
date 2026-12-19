@@ -1,21 +1,46 @@
 # CS-251 Semester Project: T7 0/1 Knapsack
 
-Group XX · BSCS-13A · Fall 2026 · Coordinator: Abdul Moiz
+**Which knapsack algorithm suits which inputs, and why?** We compare exhaustive search, dynamic programming and a
+value-to-weight greedy heuristic, using correctness tests, controlled experiments and a flood-relief budget case study.
+
+Group XX · BSCS-13A · Fall 2026 · Submitted to Dr. Adnan Rashid · Coordinator: Abdul Moiz
 
 | Member | Reg. no. | Contribution |
 | --- | --- | --- |
 | Abdul Moiz | 465932 | Exhaustive search (`src/exhaustive.py`), correctness tests (`tests/`), README |
-| Maier Ali | 481889 | Dynamic programming (`src/dp.py`), command-line interface (`src/run_algorithm.py`, `src/knapsack_io.py`), case study (`src/case_study.py`) |
+| Maier Ali | 481889 | Dynamic programming (`src/dp.py`), command-line interface (`src/run_algorithm.py`, `src/knapsack_io.py`), case study (`src/case_study.py`, `src/build_case_study.py`) |
 | Muhammad Taha | 467244 | Greedy (`src/greedy.py`), instance generator (`src/generator.py`), experiments (`src/experiments.py`), graphs (`src/plots.py`) |
+
+## Deliverables
+
+| What | Where |
+| --- | --- |
+| Final report (7 pages) | `report/CS251_T7_Knapsack_Report.pdf` (rebuild: `python report/make_report.py`) |
+| Presentation (8 slides, speaker notes) | `report/CS251_T7_Knapsack_Slides.pptx` |
+| Source code | `src/` |
+| Correctness tests and hand-checkable inputs | `tests/`, `tests/cases/` |
+| Raw experiment results and environment | `data/raw/` |
+| Case-study input, sources and validated output | `data/case_study/` |
+| Figures and summary tables | `results/figures/`, `results/tables/` |
+
+## Key results
+
+| Question | Answer | Evidence |
+| --- | --- | --- |
+| Are the exact methods correct? | DP equals exhaustive search on 1000/1000 random instances; all 331 tests pass | `data/raw/correctness.csv`, `pytest tests/` |
+| How fast does exhaustive search grow? | ×4 per two extra items; 400 ms at n = 22 | Fig. 1 |
+| How does DP scale? | Linear in n and in W (≈ 40 ns per cell); 77 MiB at n = 1000, W = 10,000 | Fig. 2, 3, 5 |
+| How good is greedy? | < 2% below optimal on random families; ≈ 50% below on adversarial inputs | Fig. 4 |
+| Case study | DP buys 20 relief lots for PKR 498,500; greedy is up to 5.5% worse at other budgets | Fig. 6, `data/case_study/output.txt` |
 
 ## Folder layout
 
 ```
-src/        algorithms, shared input reader, generator, experiment runner, plots, CLI
+src/        algorithms, shared input reader, generator, experiment runner, plots, CLI, case study, web demo
 tests/      pytest correctness tests; tests/cases/ holds hand-checkable inputs
-data/       raw/ = raw result CSVs + environment.txt; case_study/ = case-study input and output
+data/       raw/ = raw result CSVs + environment.txt; case_study/ = case-study input, sources and output
 results/    figures/ and tables/ generated from the raw CSVs
-report/     final PDF report and slides
+report/     final PDF report, slides, report generator, demo screenshot
 ```
 
 ## Setup (Python 3.9 or newer)
@@ -25,6 +50,8 @@ python3 -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
+
+`requirements.txt` lists matplotlib and pytest (needed) and reportlab (only to rebuild the report PDF).
 
 ## Input file format
 
@@ -36,7 +63,7 @@ weight value [label]     one line per item; label is optional
 
 Weights are positive integers, values non-negative integers, W a non-negative integer.
 
-## Running one algorithm
+## Running one algorithm (standard command-line form)
 
 ```
 python src/run_algorithm.py --algorithm <exhaustive|dp|greedy> --input <file> [--memory]
@@ -49,14 +76,30 @@ and (with `--memory`) peak memory measured in a separate run.
 
 Make a random input file: `python src/generator.py --family strong --n 50 --seed 1 --out my_input.txt`
 
+## Browser demo (optional)
+
+```
+python src/web_demo.py           # then open http://localhost:8000
+```
+
+![Demo: greedy loses on an adversarial instance](report/assets/demo_screenshot.png)
+
+A local page for the live demonstration. Load a preset (textbook, greedy-fails, case study) or generate any
+family, edit items and W, and run all three algorithms side by side. It shows each algorithm's value,
+capacity use and runtime, says why greedy fell short, and draws the DP table with its traceback path for
+small inputs. Standard library only; the page calls the same `exhaustive.py`, `dp.py` and `greedy.py`
+used everywhere else, and listens on 127.0.0.1 only. The brief awards no marks for a GUI, so the command
+line remains the main interface.
+
 ## Running the tests
 
 ```
 pytest tests/
 ```
 
-Covers no items, zero capacity, one item, an oversized item, ties, a greedy-fails case, a textbook case,
-300 random DP-vs-exhaustive cross-checks, the generator and the file reader.
+331 tests: no items, zero capacity, one item, an exact fit, an oversized item, ties, the greedy tie rule, a
+greedy-fails case, a textbook case, 300 random DP-vs-exhaustive cross-checks, the generator, the file reader,
+invalid input, the case-study rebuild and the demo API.
 
 ## Reproducing the experiments
 
@@ -65,6 +108,9 @@ python src/experiments.py --exp all --quick    # smoke test, about 10 seconds, w
 python src/experiments.py --exp all            # full run, a few minutes, writes data/raw/
 python src/plots.py                            # figures -> results/figures, tables -> results/tables
 ```
+
+`python src/plots.py --raw data/raw_quick` plots the smoke-test results instead, but it overwrites
+`results/`; run `python src/plots.py` again before rebuilding the report.
 
 Settings (from the proposal): exhaustive at n = 5, 10, 15, 18, 20, 22; DP and greedy at
 n = 50, 100, 200, 500, 1000 and W = 1000, 5000, 10000; five families (uncorrelated, weak, strong,
@@ -81,22 +127,48 @@ generation, file I/O and plotting are not. Peak memory uses tracemalloc in separ
 | `memory.csv` | peak memory per algorithm and setting |
 | `environment.txt` | machine, OS, Python and library versions, settings |
 
-## Case study
+## Case study: flood-relief supplies under a budget
 
 ```
-python src/case_study.py --input data/case_study/packages.txt
+python src/build_case_study.py                                         # packages.csv -> packages.txt
+python src/case_study.py --input data/case_study/packages.txt --sweep  # solve, validate, budget sweep
 ```
 
-Budget PKR 500,000 = W of 1000 (costs in units of PKR 500); values are priority scores 1-100.
-Validates DP against exhaustive search on the first 20 packages and writes `data/case_study/output.txt`.
+30 supplier lots (for example 50 mosquito nets or 1000 ORS sachets), each bought whole or not at all.
+Weight = lot cost in units of PKR 500 (rounded up); value = priority 1-100 from a four-part rubric (urgency,
+reach, gap, logistics); budget PKR 500,000 = W of 1000. Prices come from 13 cited public sources; see
+`data/case_study/SOURCES.md` for the scenario, rubric, assumptions and every source. The run validates DP
+against exhaustive search on the first 20 lots and writes `data/case_study/output.txt`; `--sweep` re-solves
+at budgets PKR 50,000-600,000 (`budget_sweep.csv`, `results/figures/fig6_case_study_budget.png`).
 
-`data/case_study/packages_PLACEHOLDER.txt` shows the format only. Its prices are NOT real:
-replace them with cited prices before submitting.
+## Submission package
+
+```
+python make_package.py --group 07        # writes CS251_Project_Group07_T7.zip next to this folder
+```
+
+Collects README, `src/`, `tests/`, `data/`, `report/`, `results/` and `requirements.txt` into the archive
+name the brief asks for (`CS251_Project_GroupXX_TopicID.zip`).
 
 ## Environment
 
-See `data/raw/environment.txt` after a full run; add the laptop model, CPU and RAM by hand.
+Experiments were run on an Apple Silicon laptop (arm64), macOS 26.6.1, CPython 3.14.6, matplotlib 3.11.2;
+full details in `data/raw/environment.txt`. Add the laptop model, CPU and RAM there before submitting.
+
+## Use of AI assistance
+
+With Dr. Adnan Rashid's verbal permission, the group used an AI assistant (Claude, by Anthropic) for part of
+this project: the case-study price research and data files (`data/case_study/`, `src/build_case_study.py`,
+the `--sweep` option of `src/case_study.py`), the optional browser demo (`src/web_demo.py`, `src/web/`), the
+extra tests for those parts, the final report (including its written correctness and complexity sections,
+`report/make_report.py`) and the presentation slides. The algorithms, CLI, generator, experiment runner,
+plots and the original tests were written by the group. Each member has reviewed the work for their own
+part and is prepared to explain it in the viva.
 
 ## Sources
 
-TODO: price sources for the case study; any references used in the report.
+- Case-study prices: S1-S13 in `data/case_study/SOURCES.md`.
+- T. H. Cormen, C. E. Leiserson, R. L. Rivest, C. Stein, *Introduction to Algorithms*, 4th ed., MIT Press, 2022.
+- J. Kleinberg, É. Tardos, *Algorithm Design*, Pearson, 2006, §6.4.
+- D. Pisinger, "Where are the hard knapsack problems?", *Computers & Operations Research* 32(9), 2005.
+- Libraries: matplotlib (figures), pytest (tests), reportlab (report PDF).
