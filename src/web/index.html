@@ -129,7 +129,15 @@
   .insight,table.lots tr.diff td{background:var(--note)}
   table.items td,table.lots td{border-bottom-color:var(--line)}
   table.dpt td,table.dpt th{border-color:var(--card)}
-</style>
+  /* UI update, stage 2: layout */
+  header{position:sticky;top:0;z-index:5}
+  .panel{border-radius:12px;box-shadow:0 1px 2px rgba(20,33,61,.06)}
+  button{transition:background .15s,border-color .15s}
+  .card .big{font-size:34px}
+  table.items tbody tr:not(.pick):hover td{background:var(--sub)}
+  tr.pick td{background:var(--dp-soft)}
+  @media (max-width:700px){header,.toolbar,.view,main,footer{padding-left:16px;padding-right:16px}.toolbar .sep{display:none}}
+  </style>
 </head>
 <body>
 <header>
@@ -258,7 +266,7 @@ function render() {
   $("rows").innerHTML = items.map((it, i) => {
     const mark = k => chosen[k] && chosen[k].has(i) ? "✓" : "";
     const ratio = it.w > 0 ? (it.v / it.w).toFixed(2) : "–";
-    return `<tr class="${it.w > W ? "oversize" : ""}">
+    return `<tr class="${it.w > W ? "oversize" : ""} ${chosen.dp && chosen.dp.has(i) ? "pick" : ""}">
       <td style="color:var(--muted)">${i}</td>
       <td class="lab"><input data-i="${i}" data-f="label" title="${escapeHtml(it.label)}" value="${escapeHtml(it.label)}"></td>
       <td style="text-align:right"><input class="num" type="number" min="1" data-i="${i}" data-f="w" value="${it.w}"></td>
