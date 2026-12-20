@@ -137,11 +137,17 @@
   table.items tbody tr:not(.pick):hover td{background:var(--sub)}
   tr.pick td{background:var(--dp-soft)}
   @media (max-width:700px){header,.toolbar,.view,main,footer{padding-left:16px;padding-right:16px}.toolbar .sep{display:none}}
+  /* UI update, stage 3: dark mode */
+  header .theme{position:absolute;top:18px;right:32px}
+  :root[data-theme=dark]{--ink:#e7ebf3;--muted:#9aa6bb;--line:#2c3547;--paper:#0f1522;--card:#171f30;--sub:#202a3e;--note:#2d2616;
+  --ex:#ff7a6b;--dp:#5aa2ff;--gr:#4fd08a;--accent:#f0a830;--ex-soft:#3a1f1f;--dp-soft:#16294a;--gr-soft:#16342a;color-scheme:dark}
+  .figs img{background:#fff;border-radius:6px}
   </style>
 </head>
 <body>
 <header>
   <h1>0/1 Knapsack <span>· exhaustive search vs dynamic programming vs greedy</span></h1>
+  <button id="theme" class="theme">Dark mode</button>
   <p>CS-251 Design and Analysis of Algorithms · Topic T7 · every result below is computed by the project's Python solvers</p>
   <nav role="tablist">
     <button role="tab" data-tab="solver" aria-selected="true">Solver</button>
@@ -402,7 +408,14 @@ $("play").onclick = () => {
   };
   $("play").textContent = "■ Stop"; timer = setInterval(tick, 1300); tick();
 };
-
+const root = document.documentElement;
+function setTheme(t) {
+  root.dataset.theme = t; $("theme").textContent = t === "dark" ? "Light mode" : "Dark mode";
+  try { localStorage.setItem("theme", t); } catch (e) {}
+}
+$("theme").onclick = () => setTheme(root.dataset.theme === "dark" ? "light" : "dark");
+setTheme((() => { try { return localStorage.getItem("theme"); } catch (e) {} })()
+  || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 $("run").onclick = run;
 $("loadPreset").onclick = () => loadInstance(`/api/preset?name=${$("preset").value}`);
 $("generate").onclick = () => loadInstance(`/api/preset?name=random&family=${$("family").value}&n=${$("gn").value}&R=${$("gR").value}&seed=${$("gseed").value}`);
