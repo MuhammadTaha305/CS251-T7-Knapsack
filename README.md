@@ -3,8 +3,6 @@
 Which knapsack algorithm suits which inputs, and why? We compare exhaustive search, dynamic programming (DP)
 and a greedy heuristic.
 
-Group XX · BSCS-13A · Fall 2026 · Submitted to Dr. Adnan Rashid
-
 | Member | Reg. no. | Contribution |
 | --- | --- | --- |
 | Abdul Moiz (coordinator) | 465932 | Exhaustive search, correctness tests, README |
