@@ -1,6 +1,3 @@
-# CS-251 T7 0/1 Knapsack
-# Owner: Muhammad Taha
-# Purpose: experiment runner. Writes raw results as CSV, one row per run.
 """Run the controlled experiments from the proposal and save raw CSVs.
 
   python src/experiments.py --exp all            full run (slow: tens of minutes)

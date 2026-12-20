@@ -1,6 +1,3 @@
-# CS-251 T7 0/1 Knapsack
-# Owner: Maier Ali (interface)
-# Purpose: optional browser front end for demonstrations. No extra packages needed.
 """Local web demo: edit an instance in the browser and compare the three algorithms.
 
   python src/web_demo.py            then open http://localhost:8000

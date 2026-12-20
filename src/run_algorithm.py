@@ -1,6 +1,3 @@
-# CS-251 T7 0/1 Knapsack
-# Owner: Maier Ali
-# Purpose: command-line interface in the brief's standard form.
 """Run one algorithm on one input file.
 
   python src/run_algorithm.py --algorithm dp --input tests/cases/greedy_fails.txt

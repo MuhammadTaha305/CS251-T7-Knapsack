@@ -1,6 +1,3 @@
-# CS-251 T7 0/1 Knapsack
-# Owner: Maier Ali
-# Purpose: run and validate the flood-relief budget case study.
 """Flood-relief packages under a budget.
 
 Input: an instance file where

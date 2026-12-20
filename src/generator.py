@@ -1,6 +1,3 @@
-# CS-251 T7 0/1 Knapsack
-# Owner: Muhammad Taha
-# Purpose: instance generator for the five input families, with fixed seeds.
 """Random instance generator.
 
 Families (R = largest weight):

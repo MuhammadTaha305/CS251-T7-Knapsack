@@ -1,6 +1,3 @@
-# CS-251 T7 0/1 Knapsack
-# Owner: Maier Ali (case study)
-# Purpose: turn the case-study spreadsheet (packages.csv) into a knapsack instance file.
 """Build data/case_study/packages.txt from data/case_study/packages.csv.
 
 Each row of the CSV is one relief package (a fixed supplier lot) with

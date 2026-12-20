@@ -1,7 +1,3 @@
-# CS-251 T7 0/1 Knapsack
-# Owner: Maier Ali
-# Purpose: shared problem model. Every algorithm reads the same Instance
-# and returns the same Result, so all comparisons use identical inputs.
 """Shared input format, instance model and result model.
 
 Input file format (plain text):

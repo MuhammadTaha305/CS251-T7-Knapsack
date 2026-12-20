@@ -1,6 +1,3 @@
-# CS-251 T7 0/1 Knapsack
-# Owner: Maier Ali
-# Purpose: dynamic programming with traceback (exact).
 """Dynamic programming over items and capacities.
 
 table[i][c] = best total value using only the first i items (items 0..i-1)

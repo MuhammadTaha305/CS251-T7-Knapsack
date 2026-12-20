@@ -1,6 +1,3 @@
-# CS-251 T7 0/1 Knapsack
-# Owner: Abdul Moiz
-# Purpose: exhaustive search (exact, small n only).
 """Exhaustive search: try every subset of items, keep the best one that fits.
 
 The search walks a binary decision tree. At depth i it decides item i:

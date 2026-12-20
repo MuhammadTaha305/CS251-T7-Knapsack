@@ -1,6 +1,3 @@
-# CS-251 T7 0/1 Knapsack
-# Owner: Muhammad Taha
-# Purpose: turn raw CSVs into summary tables and labelled figures.
 """Make figures and summary tables from the raw experiment CSVs.
 
   python src/plots.py                      reads data/raw, writes results/

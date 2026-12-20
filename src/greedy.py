@@ -1,6 +1,3 @@
-# CS-251 T7 0/1 Knapsack
-# Owner: Muhammad Taha
-# Purpose: greedy heuristic by value/weight ratio (fast, not always optimal).
 """Greedy by value-to-weight ratio.
 
 1. Sort items from highest to lowest value/weight ratio.

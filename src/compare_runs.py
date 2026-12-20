@@ -1,5 +1,3 @@
-# CS-251 T7 0/1 Knapsack
-# Purpose: compare the main experiment run with the repeat on a second laptop.
 """Check which results carry over from one machine to another.
 
   python src/compare_runs.py        compares data/raw with data/replication_windows
