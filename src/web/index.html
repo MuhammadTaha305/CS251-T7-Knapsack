@@ -117,6 +117,18 @@
   table.dpt td.now { outline: 3px solid var(--ex); outline-offset: -2px; }
   .step { font-size: 13px; min-height: 20px; margin-top: 8px; }
   @media (max-width: 900px) { .figs, .kpis { grid-template-columns: 1fr; } }
+  /* UI update, stage 1: theme variables */
+  :root{--ink:#14213d;--muted:#566075;--line:#d8dde6;--paper:#eef2f7;--card:#fff;--sub:#f2f4f8;--note:#fff6e5;
+  --ex:#c0392b;--dp:#1a5fb4;--gr:#1b7f4b;--accent:#d98200;--ex-soft:#fbe7e4;--dp-soft:#e3edfa;--gr-soft:#e1f4e9}
+  header,.toolbar,table.items th,table.dpt th,table.dpt th.rowh{background:var(--card)}
+  select,input,button{background:var(--card);color:var(--ink)}
+  button.primary{background:var(--ink);color:var(--card)}
+  button.primary:hover{background:var(--ink);opacity:.88}
+  nav button,.del,.budget input{background:none}
+  .bar,.chip,.badge.skip,code{background:var(--sub)}
+  .insight,table.lots tr.diff td{background:var(--note)}
+  table.items td,table.lots td{border-bottom-color:var(--line)}
+  table.dpt td,table.dpt th{border-color:var(--card)}
 </style>
 </head>
 <body>
