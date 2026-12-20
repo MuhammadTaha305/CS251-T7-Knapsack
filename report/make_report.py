@@ -145,26 +145,28 @@ def build():
           P("Submitted to Dr. Adnan Rashid", sub),
           P("Abdul Moiz (465932, coordinator) · Maier Ali (481889) · Muhammad Taha (467244)", sub), Spacer(1, 8)]
 
-    s.append(P("<b>Central question.</b> Which of three knapsack algorithms is most suitable under which input conditions, "
-               "and why? We implement exhaustive search, dynamic programming (DP) and a value-to-weight greedy heuristic "
-               "in Python, test them against each other, time them on five controlled input families, and apply them to "
-               "buying flood-relief supplies on a PKR 500,000 budget. In short: exhaustive search is only usable up to "
-               "about n = 20; DP is exact and fast whenever n·W is moderate, but its time and memory grow with the "
-               "<i>numeric</i> capacity W; greedy is hundreds of times faster and within 2% of optimal on average on "
-               "random inputs, but it can lose half the value on adversarial inputs."))
+    s.append(P("This report asks which of three algorithms for the 0/1 knapsack problem works best for which kind "
+               "of input, and why. We wrote exhaustive search, dynamic programming (DP) and a value-to-weight greedy "
+               "heuristic in Python, checked them against each other, timed them on five families of generated inputs, "
+               "and used them to plan a PKR 500,000 purchase of flood-relief supplies. Exhaustive "
+               "search stops being practical at around n = 20. DP is exact and fast while n·W stays moderate, but its time "
+               "and memory grow with the <i>numeric</i> value of the capacity W. Greedy is hundreds of times faster and on "
+               "random inputs it is usually within 2% of the optimum. On inputs built against it, it loses half the value."))
 
     # ------------------------------------------------------------------ 1
     s.append(P("1. Problem model", h1))
-    s += PP(("<b>Input.</b> n items with positive integer weights w<sub rise='2.5' size='7'>1..n</sub> and non-negative integer values "
-               "v<sub rise='2.5' size='7'>1..n</sub>, and a non-negative integer capacity W. <b>Output.</b> A set S of item indices, its total "
-               "value V(S) = Σ<sub rise='2.5' size='7'>i∈S</sub> v<sub rise='2.5' size='7'>i</sub> and total weight Σ<sub rise='2.5' size='7'>i∈S</sub> w<sub rise='2.5' size='7'>i</sub>. "
-               "<b>Constraint.</b> Each item is taken once or not at all, and Σ<sub rise='2.5' size='7'>i∈S</sub> w<sub rise='2.5' size='7'>i</sub> ≤ W. "
-               "<b>Goal.</b> Maximise V(S). ¶<b>Correctness criteria.</b> Every output must be feasible (no repeated or "
-               "invalid index, weight within W, reported totals equal to the recomputed sums); an exact algorithm must "
-               "also reach the maximum value; for the heuristic we report the optimality gap "
-               "100·(OPT − V)/OPT %%. All three algorithms read the same <font face='%s'>Instance</font> and return the "
-               "same <font face='%s'>Result</font> (src/knapsack_io.py), so every comparison uses identical inputs. "
-               "Integer weights are an assumption the DP relies on (it indexes an array by capacity)." % (MONO, MONO)))
+    s += PP(("We are given n items. Item i has a positive integer weight w<sub rise='2.5' size='7'>i</sub> and a non-negative "
+               "integer value v<sub rise='2.5' size='7'>i</sub>, and the knapsack has a non-negative integer capacity W. A solution "
+               "is a set S of item indices whose total weight Σ<sub rise='2.5' size='7'>i∈S</sub> w<sub rise='2.5' size='7'>i</sub> "
+               "is at most W, with each item used once or not at all. We want the total value "
+               "V(S) = Σ<sub rise='2.5' size='7'>i∈S</sub> v<sub rise='2.5' size='7'>i</sub> to be as large as possible, and "
+               "every algorithm reports S with its total value and weight. "
+               "¶An output counts as correct if it is feasible: no index is repeated or out of range, the weight fits "
+               "within W, and the reported totals match the sums recomputed from S. The two exact algorithms must also reach "
+               "the maximum value. For greedy we measure the optimality gap, 100·(OPT − V)/OPT %%. All three algorithms take "
+               "the same <font face='%s'>Instance</font> object and return the same <font face='%s'>Result</font> type "
+               "(src/knapsack_io.py), so every comparison runs on identical input. DP needs integer weights, because it uses "
+               "the capacity as an array index." % (MONO, MONO)))
 
     # ------------------------------------------------------------------ 2
     s.append(P("2. Algorithms, correctness and complexity", h1))
@@ -176,15 +178,17 @@ def build():
         "      return\n"
         "  push i;  EXPLORE(i+1, weight+w[i], value+v[i]);  pop      # take item i\n"
         "  EXPLORE(i+1, weight, value)                               # leave item i", code))
-    s += PP(("<b>Correctness.</b> By induction on depth, the calls at depth i correspond one-to-one with the 2<sup>i</sup> "
-               "take/leave choices for items 0..i−1, and the running weight and value equal the sums of the taken items. "
-               "So the 2<sup>n</sup> leaves are exactly the 2<sup>n</sup> subsets. The leaf test keeps a subset only if it "
-               "is feasible and strictly better than all earlier ones, so after the search bestSet is a feasible subset of "
-               "maximum value (the first one found, under take-before-leave order). No pruning is used, so nothing is skipped. "
-               "¶<b>Complexity.</b> The recursion tree has 2<sup>n+1</sup> − 1 calls, each O(1) apart from the copy at an "
-               "improvement, which costs O(n). Improvements can occur at most once per leaf, so the worst case is "
-               "O(n·2<sup>n</sup>) and the typical cost Θ(2<sup>n</sup>). Space is the recursion stack plus "
-               "<font face='%s'>current</font> and <font face='%s'>bestSet</font>: Θ(n). The code refuses n > 30." % (MONO, MONO)))
+    s += PP(("<b>Correctness.</b> Induction on depth shows that the calls at depth i match the 2<sup>i</sup> ways of "
+               "taking or leaving items 0..i−1, one call for each, and that the running weight and value are the sums of "
+               "the items taken so far. The 2<sup>n</sup> leaves are therefore exactly the 2<sup>n</sup> subsets. A leaf "
+               "replaces the current best only when its subset fits and is strictly better, so when the search finishes "
+               "bestSet is a feasible subset of maximum value. If several subsets tie, it holds the first one reached in "
+               "take-before-leave order. Nothing is pruned, so no subset is skipped. "
+               "¶<b>Complexity.</b> The recursion tree has 2<sup>n+1</sup> − 1 calls. Each does O(1) work, except that an "
+               "improvement copies <font face='%s'>current</font> at a cost of O(n). There can be at most one improvement "
+               "per leaf, which gives O(n·2<sup>n</sup>) in the worst case and Θ(2<sup>n</sup>) in the typical case. Memory "
+               "is the recursion stack plus <font face='%s'>current</font> and <font face='%s'>bestSet</font>, so Θ(n). "
+               "The code refuses inputs with n > 30." % (MONO, MONO, MONO)))
 
     s.append(CondPageBreak(4.5 * cm))
     s.append(P("2.2 Dynamic programming with traceback (src/dp.py)", h2))
@@ -195,19 +199,21 @@ def build():
         "    for c = wt..W: cur[c] <- max(cur[c], table[i-1][c-wt] + val)   # 'take it'\n"
         "    table[i] <- cur\n"
         "c <- W; for i = n..1: if table[i][c] != table[i-1][c]: take item i-1; c <- c - w[i-1]", code))
-    s += PP(("<b>Correctness.</b> Claim: table[i][c] is the best value using only items 0..i−1 with capacity c. "
-               "Row 0 is correct (value 0). Assume row i−1 is correct. An optimal set for (i, c) either leaves item i−1, "
-               "and is then optimal for (i−1, c), or takes it (only if w<sub rise='2.5' size='7'>i−1</sub> ≤ c), and then the rest is optimal "
-               "for (i−1, c − w<sub rise='2.5' size='7'>i−1</sub>), since otherwise swapping in a better rest would improve it (optimal "
-               "substructure). The recurrence takes the larger of these two cases, so row i is correct, and "
-               "table[n][W] = OPT. ¶<b>Traceback.</b> If table[i][c] ≠ table[i−1][c], leaving item i−1 cannot reach the "
-               "value, so it must be taken and c drops by its weight. Otherwise leaving it is optimal. Each step keeps the "
-               "invariant 'value still needed = table[i][c]', so the chosen items sum to OPT and fit in W. "
-               "¶<b>Complexity.</b> Two nested loops over n rows and at most W+1 columns, with O(1) work per cell: "
-               "Θ(nW) time. The copy of each row is also Θ(W). The whole table is kept for the traceback: (n+1)(W+1) cells "
-               "stored as 8-byte <font face='%s'>array('q')</font> integers, Θ(nW) space. This is "
-               "<i>pseudo-polynomial</i>: W is a number, so doubling W doubles the work although the input grows by only "
-               "one bit." % MONO))
+    s += PP(("<b>Correctness.</b> We claim that table[i][c] holds the best value achievable with items 0..i−1 and "
+               "capacity c. Row 0 is all zeros, which is correct with no items. Suppose row i−1 is correct "
+               "and take an optimal set for (i, c). If it leaves out item i−1, it is also optimal for (i−1, c). If it "
+               "includes item i−1 (only possible when w<sub rise='2.5' size='7'>i−1</sub> ≤ c), the rest must be optimal for "
+               "(i−1, c − w<sub rise='2.5' size='7'>i−1</sub>), or a better remainder would give a better set (optimal "
+               "substructure). The recurrence takes the larger of the two cases, so row i is correct "
+               "and table[n][W] = OPT. "
+               "¶<b>Traceback.</b> When table[i][c] ≠ table[i−1][c], the value cannot be reached without item i−1, so it "
+               "is taken and c drops by its weight. When the two are equal, leaving the item out is optimal. At every step "
+               "table[i][c] is the value still to be collected, so the chosen items add up to OPT and fit within W. "
+               "¶<b>Complexity.</b> The two nested loops cover n rows and at most W + 1 columns with O(1) work per cell, "
+               "so time is Θ(nW). Copying a row costs Θ(W), which does not change the bound. The whole table is kept for "
+               "the traceback: (n+1)(W+1) cells, each an 8-byte integer in an <font face='%s'>array('q')</font>, so space "
+               "is Θ(nW) as well. This makes DP <i>pseudo-polynomial</i>. W is a number in the input, so doubling it "
+               "doubles the work while the input grows by only one bit." % MONO))
 
     s.append(P("2.3 Greedy by value-to-weight ratio (src/greedy.py)", h2))
     s.append(code_block(
@@ -215,35 +221,38 @@ def build():
         "                                            # ties: larger v, then lower index\n"
         "remaining <- W\n"
         "for i in order: if w[i] <= remaining: take i; remaining <- remaining - w[i]", code))
-    s += PP(("<b>Correctness (feasibility only).</b> Invariant: remaining = W − (weight taken so far) ≥ 0. It holds "
-               "initially and an item is taken only if it fits, so every output is feasible. Greedy is <i>not</i> optimal: "
-               "with W = 10 and items A (6, 30), B (5, 20), C (5, 20), it takes A (ratio 5) and then nothing fits, giving 30, "
-               "while B + C gives 40 (tests/cases/greedy_fails.txt). Ratios are compared by cross-multiplication, "
-               "so no floating-point rounding can change the order. ¶<b>Complexity.</b> Sorting with "
-               "<font face='%s'>cmp_to_key</font> is O(n log n) comparisons of O(1) each; the scan is O(n). Time "
-               "O(n log n), extra space O(n) for the order. It does not depend on W. "
-               "¶<b>How much can it lose?</b> Ignore items heavier than W, and let k be the first item in ratio order that "
-               "does not fit. Filling the remaining room with a fraction of item k gives the best possible fractional "
-               "packing, so OPT is at most (greedy's value so far) plus that fraction of v<sub rise='2.5' size='7'>k</sub>. The loss is "
-               "therefore always less than v<sub rise='2.5' size='7'>k</sub>, the value of one item. This is small when the optimum holds "
-               "many items and large when a single item is worth most of it." % MONO))
+    s += PP(("<b>Correctness (feasibility only).</b> The invariant is remaining = W − (weight taken so far) ≥ 0. It "
+               "holds at the start, and an item is only taken if it fits, so every output is feasible. Greedy is "
+               "<i>not</i> optimal. With W = 10 and items A (6, 30), B (5, 20) and C (5, 20), it takes A first (ratio 5), "
+               "after which neither B nor C fits, so it gets 30 against 40 for B + C (tests/cases/greedy_fails.txt). Ratios are compared by cross-multiplying, so floating-point rounding "
+               "cannot affect the order. "
+               "¶<b>Complexity.</b> Sorting with <font face='%s'>cmp_to_key</font> makes O(n log n) comparisons at O(1) "
+               "each, and the scan after it is O(n). Total time is O(n log n), and the sorted order takes O(n) extra space. "
+               "W plays no part. "
+               "¶<b>Bound on the loss.</b> Leave out any item heavier than W, and let k be the first item in ratio order "
+               "that greedy cannot fit. Filling the leftover room with part of item k would give the best possible "
+               "fractional packing, so OPT is at most greedy's value up to that point plus that part of "
+               "v<sub rise='2.5' size='7'>k</sub>. Greedy therefore always loses less than v<sub rise='2.5' size='7'>k</sub>, the "
+               "value of a single item. That is a small share when the optimum holds many items, and can be most of it "
+               "when one item dominates." % MONO))
 
     s.append(P("2.4 Validation", h2))
-    s.append(P("tests/test_correctness.py (%d pytest cases) covers the hand-checkable cases from the proposal: no items, "
-               "zero capacity, one item, an exact fit, an oversized item, ties, the greedy tie rule, a greedy-fails case and "
-               "a textbook case. It also cross-checks DP against exhaustive search on 300 random instances, rejects invalid "
-               "input, and checks the loss bound of Section 2.3, the command line, "
-               "and that the case-study file is rebuilt identically. The experiment runner repeats the "
-               "cross-check on %d further random instances (data/raw/correctness.csv): all %d agree, all outputs are "
-               "feasible, and greedy never beats DP. Greedy was strictly worse in %d of them (%.0f%%)."
+    s.append(P("tests/test_correctness.py has %d pytest cases. They cover the hand-checkable cases listed in the "
+               "proposal (no items, zero capacity, one item, an exact fit, an oversized item, ties, the greedy tie rule, a "
+               "case where greedy fails and a textbook example), cross-check DP against exhaustive search on 300 random "
+               "instances, and check that invalid input is rejected. They also test the loss bound from Section 2.3, the "
+               "command line, and that the case-study file rebuilds identically. The experiment runner repeats the "
+               "cross-check on %d more random instances (data/raw/correctness.csv). All %d agree, every output is "
+               "feasible and greedy never beats DP. Greedy came out strictly worse in %d of them (%.0f%%)."
                % (N_TESTS, n_corr, n_pass, n_greedy_short, 100 * n_greedy_short / n_corr)))
 
     # ------------------------------------------------------------------ 3
     s.append(P("3. Experimental design", h1))
-    s.append(P("Each family tests a different input characteristic. Uncorrelated and weakly correlated inputs are the "
-               "'typical' case. Strong correlation and subset-sum make all ratios nearly or exactly equal, so packing, "
-               "not ratio, decides the answer. The adversarial family is the stress case built to defeat greedy. "
-               "Raw per-run rows are in data/raw/*.csv and every figure is regenerated by src/plots.py."))
+    s.append(P("Each of the five families changes one input characteristic. Uncorrelated and weakly correlated inputs "
+               "stand for the ordinary case. In strongly correlated and subset-sum inputs the ratios are nearly or exactly "
+               "equal, so the answer depends on how the weights pack rather than on the ratios. The adversarial family is "
+               "built to make greedy fail. Every run is stored as one row in data/raw/*.csv, and src/plots.py regenerates "
+               "all the figures from those files."))
     s.append(table([
         ["Setting", "Value"],
         ["Families (src/generator.py)", "uncorrelated (v, w independent); weak (v = w ± R/10); strong (v = w + R/10); "
@@ -264,27 +273,30 @@ def build():
     # ------------------------------------------------------------------ 4
     s.append(P("4. Results and interpretation", h1))
     s.append(figure("fig1_small_n_runtime.png", 11.5,
-                    "Figure 1. Median runtime on small inputs (log scale). Exhaustive search grows by about ×4 for every two "
-                    "extra items; DP and greedy grow slowly. Exhaustive search becomes slower than DP between n = 10 and n = 15."))
-    s.append(P("<b>Exhaustive search (Fig. 1).</b> From n = 18 to 20 the median time rises from %.1f to %.1f ms, and from "
-               "20 to 22 to %.0f ms: ×%.2f and ×%.2f per two items, matching the factor 2<sup>2</sup> = 4 predicted by "
-               "Θ(2<sup>n</sup>). At n = 5 it is the faster of the two exact methods (%.3f ms against %.3f ms for DP), because it touches "
-               "only 63 calls while DP fills a table of (n+1)(W+1) cells with W ≈ 540. The crossover lies between n = 10 "
-               "and n = 15, but it depends on W: with a smaller capacity DP would win earlier."
+                    "Figure 1. Median runtime on small inputs, log scale. Every two extra items make exhaustive search about "
+                    "four times slower, while DP and greedy grow slowly. Exhaustive search becomes the slower of the two exact "
+                    "methods between n = 10 and n = 15."))
+    s.append(P("Exhaustive search (Figure 1) takes a median of %.1f ms at n = 18, %.1f ms at n = 20 "
+               "and %.0f ms at n = 22, a factor of %.2f and then %.2f for each two extra items, where Θ(2<sup>n</sup>) "
+               "predicts 2<sup>2</sup> = 4. On very small inputs it is the faster exact method. At n = 5 it takes %.3f ms "
+               "against %.3f ms for DP, because it makes only 63 calls while DP fills (n+1)(W+1) cells with W ≈ 540. The "
+               "two cross between n = 10 and n = 15. Where exactly depends on W; with a smaller capacity DP would pull "
+               "ahead sooner."
                % (small_n[("exhaustive", 18)], small_n[("exhaustive", 20)], small_n[("exhaustive", 22)],
                   small_n[("exhaustive", 20)] / small_n[("exhaustive", 18)],
                   small_n[("exhaustive", 22)] / small_n[("exhaustive", 20)],
                   small_n[("exhaustive", 5)], small_n[("dp", 5)])))
     s.append(figure("fig2_runtime_vs_n.png", 15,
-                    "Figure 2. Median runtime against n for each capacity (uncorrelated). Left: DP grows linearly in n, with "
-                    "a slope proportional to W. Right: greedy is under 1 ms even at n = 1000, whatever W is."))
-    s += PP(("<b>DP (Fig. 2 and 3).</b> At n = 1000 the median is %.0f, %.0f and %.0f ms for W = 1000, 5000 and 10000: "
-               "×%.2f when W goes ×5 and ×%.2f when it goes ×2 again. Along n the curves are straight lines. Both "
-               "observations match Θ(nW). The cost is about %.0f ns per table cell, the cost of one interpreted Python "
-               "loop iteration. ¶<b>Memory (Fig. 4)</b> confirms the space bound almost exactly: (1001 × 10001) cells × 8 B "
-               "= %.1f MiB predicted, %.1f MiB measured at n = 1000, W = 10000. Memory, not time, is the first limit: "
-               "W = 10<sup>6</sup> with n = 1000 would need about 7.5 GiB. "
-               "<b>Greedy</b> takes %.2f ms at n = 1000 and its time hardly changes with W, as O(n log n) predicts."
+                    "Figure 2. Median runtime against n for each capacity, uncorrelated inputs. DP (left) grows linearly in "
+                    "n, with a slope proportional to W. Greedy (right) stays under 1 ms at n = 1000 for every W."))
+    s += PP(("Figures 2 and 3 are about DP. At n = 1000 its median time is %.0f, %.0f and %.0f ms for W = 1000, 5000 "
+               "and 10000. Multiplying W by 5 multiplied the time by %.2f, and doubling it again multiplied the time by "
+               "%.2f. Against n the curves are straight lines, and both results fit Θ(nW). Each table cell costs "
+               "about %.0f ns, roughly one pass of an interpreted Python loop. "
+               "¶Memory (Figure 4) agrees with the space bound almost exactly. At n = 1000 and W = 10000 the table has "
+               "1001 × 10001 cells of 8 bytes, which comes to %.1f MiB; we measured %.1f MiB. Memory runs out before time "
+               "does. With n = 1000, W = 10<sup>6</sup> would need about 7.5 GiB. Greedy takes %.2f ms at n = 1000, and "
+               "changing W barely affects it, as O(n log n) predicts."
                % (grid[("dp", 1000, 1000)], grid[("dp", 1000, 5000)], grid[("dp", 1000, 10000)],
                   grid[("dp", 1000, 5000)] / grid[("dp", 1000, 1000)], grid[("dp", 1000, 10000)] / grid[("dp", 1000, 5000)],
                   ns_per_cell, dp_bytes_theory, dp_bytes_meas, grid[("greedy", 1000, 10000)])))
@@ -292,31 +304,31 @@ def build():
         Table([[Image(os.path.join(FIG, "fig3_dp_runtime_vs_W.png"), width=8.2 * cm, height=8.2 * cm * 0.62),
                 Image(os.path.join(FIG, "fig4_dp_memory.png"), width=8.2 * cm, height=8.2 * cm * 0.62)]],
               colWidths=[8.5 * cm, 8.5 * cm]),
-        P("Figure 3 (left). DP runtime against W for each n: straight lines through the origin, so runtime is proportional "
-          "to W. Figure 4 (right). DP peak memory (MiB) against W: also linear, and equal to the 8 bytes per table cell "
-          "predicted by the implementation.", cap)]))
+        P("Figure 3 (left). DP runtime against W for each n. The lines are straight and pass through the origin, so "
+          "runtime is proportional to W. Figure 4 (right). DP peak memory in MiB against W. It is also linear, at the "
+          "8 bytes per table cell that the implementation predicts.", cap)]))
     q = {(r["family"], int(r["n"])): r for r in quality}
     adv = [float(q[("adversarial", n)]["mean_gap_percent"]) for n in (50, 100, 200, 500, 1000)]
-    s.append(P("<b>Greedy quality (Fig. 5).</b> On the adversarial family the mean gap stays between %.1f%% and %.1f%% at "
-               "every n: greedy takes the bait (ratio 2), after which the item of weight W no longer fits. A larger value "
-               "gap is possible: raising W with the same bait and no fillers pushes greedy's share of the optimum towards "
-               "zero. On strongly correlated inputs the gap is the largest of the other families (mean %.2f%% at n = 50, "
-               "worst instance %.2f%%), because all ratios are close to 1 and the answer depends on how well the weights "
-               "fill W, which greedy ignores. Subset-sum inputs (all ratios exactly 1) are almost always solved: the tie rule "
-               "takes the largest values first and small items then fill the last gap. The gap tends to fall as n grows "
-               "(strong: %.2f%% to %.2f%%), as the bound in Section 2.3 suggests: the loss is less than one item's value, "
-               "while the optimum holds more and more items. In the adversarial family that one item <i>is</i> the optimum, "
-               "so a larger n does not help."
+    s.append(P("On the adversarial family (Figure 5) greedy's mean gap is between %.1f%% and %.1f%% "
+               "at every n. Greedy takes the bait item first (ratio 2), and after that the item of weight W no longer fits. "
+               "The gap can be pushed further: with a larger W, the same bait and no fillers, greedy's share of the optimum "
+               "falls towards zero. Of the other families, strongly correlated inputs give the largest gap (mean %.2f%% at "
+               "n = 50, worst single instance %.2f%%). Their ratios are all close to 1, so what matters is how well the "
+               "weights fill W, which greedy ignores. Subset-sum inputs, where every ratio is exactly 1, are "
+               "almost always solved, because the tie rule puts the largest values first and small items then fill what is "
+               "left. The gap generally shrinks as n grows (strong: %.2f%% down to %.2f%%). This fits the bound in Section "
+               "2.3, since the loss is under one item's value and the optimum holds more items as n grows. In the "
+               "adversarial family that one item <i>is</i> the optimum, so a larger n does not help."
                % (min(adv), max(adv), float(q[("strong", 50)]["mean_gap_percent"]),
                   max(float(r["max_gap_percent"]) for r in quality if r["family"] == "strong"),
                   float(q[("strong", 50)]["mean_gap_percent"]), float(q[("strong", 1000)]["mean_gap_percent"]))))
     s.append(figure("fig5_greedy_gap.png", 15,
-                    "Figure 5. Mean greedy optimality gap (5 instances per point, W = 1000). Left: the adversarial family "
-                    "costs greedy about half the optimum. Right, zoomed: on the other families the gap is below 1.7% and "
-                    "tends to shrink as n grows."))
-    s.append(P("<b>Do the results hold on another machine?</b> We repeated every experiment on the second laptop. All 2,325 "
-               "computed answers were identical, as expected with fixed seeds. The second machine was about %.1f times "
-               "slower, but the growth ratios, which the theory predicts, agree:"
+                    "Figure 5. Mean greedy optimality gap, 5 instances per point, W = 1000. Left: on the adversarial family "
+                    "greedy loses about half the optimum. Right, zoomed in: on the other families the gap stays below 1.7% "
+                    "and mostly shrinks as n grows."))
+    s.append(P("We repeated every experiment on the second laptop. With fixed seeds, all 2,325 computed answers came out "
+               "identical. That machine was about %.1f times slower, but the growth ratios that the theory predicts agree "
+               "on both:"
                % (win_small[("exhaustive", 22)] / small_n[("exhaustive", 22)])))
     s.append(table([["Change", "Predicted ratio", "Main machine", "Second machine"]] +
                    [[r["change"], r["theory"], r["first_run"], r["second_run"]] for r in read("results/tables/replication.csv")],
@@ -325,41 +337,41 @@ def build():
 
     # ------------------------------------------------------------------ 5
     s.append(P("5. Case study: flood-relief supplies under a budget", h1))
-    s.append(P("A relief group has PKR 500,000 for the first two weeks after a flood in Punjab. Suppliers sell 30 fixed "
-               "lots (for example 50 mosquito nets, or 1000 ORS sachets); a lot is bought whole or not at all. "
-               "<b>Mapping:</b> weight = lot cost in units of PKR 500, rounded up so that a plan never under-states its "
-               "cost; value = a priority score of 1 to 100, the sum of four rubric parts: "
-               "urgency (0 to 40), reach (0 to 30), gap or replaceability (0 to 20) and logistics (0 to 10); "
-               "W = 1000. Prices come from 13 cited public sources (retail listings, charity appeals and press reports; "
-               "data/case_study/SOURCES.md). The lots cost PKR %s in total, so more than half the cost must be dropped. "
-               "<b>Assumptions:</b> priorities add up (no diminishing returns), prices are not bulk tenders, and transport "
-               "is ignored." % pkr(total_cost)))
-    s.append(P("<b>Result and validation.</b> DP selects 20 lots costing PKR %s with total priority %s. Validation "
-               "(data/case_study/output.txt): DP equals exhaustive search on the first 20 lots, both plans are within "
-               "budget with correct totals, and greedy does not beat DP. The plan buys purification tablets, ORS, water "
-               "filters, medicine, first-aid kits, mosquito nets, the medical camp, infant formula and tents. The large "
-               "food and blanket lots are dropped because they cost a lot for their score: ten monthly food packs cost "
-               "PKR 100,000, a fifth of the budget. In context, this budget goes first to preventing water-borne "
-               "disease and treating the sick, and bulk food would need another donor or a second phase. That follows from "
-               "the rubric, so the plan should be re-run if the priorities change."
+    s.append(P("A relief group has PKR 500,000 to spend in the first two weeks after a flood in Punjab. Suppliers sell 30 "
+               "fixed lots, such as 50 mosquito nets or 1000 ORS sachets, and each lot is bought whole or not at all. A "
+               "lot's weight is its cost in units of PKR 500, rounded up so that a plan never understates its cost, and "
+               "W = 1000. Its value is a priority score from 1 to 100, the sum of urgency (0–40), reach (0–30), gap or "
+               "replaceability (0–20) and logistics (0–10). Prices come from 13 public sources, mainly retail listings, "
+               "charity appeals and press reports, listed in data/case_study/SOURCES.md. Buying every lot would "
+               "cost PKR %s, so more than half of that has to be left out. We assume that priorities simply add up, with "
+               "no diminishing returns, that prices are not bulk tenders, and that transport costs can be ignored."
+               % pkr(total_cost)))
+    s.append(P("DP picks 20 lots costing PKR %s, with total priority %s. In the validation (data/case_study/output.txt) "
+               "DP matches exhaustive search on the first 20 lots, both plans stay within budget with correct totals, "
+               "and greedy does not beat DP. The plan buys purification tablets, ORS, water filters, "
+               "medicine, first-aid kits, mosquito nets, the medical camp, infant formula and tents. It drops the large "
+               "food and blanket lots, which score poorly for what they cost; ten monthly food packs alone cost PKR "
+               "100,000, a fifth of the budget. Under this rubric the money goes first to preventing water-borne disease "
+               "and treating the sick, and bulk food would have to come from another donor or a second phase. If the "
+               "priorities change, the plan should be solved again."
                % (pkr(at500["dp_spent_pkr"]), pkr(at500["dp_priority"]))))
-    s.append(P("<b>Why greedy falls short.</b> Greedy reaches %s, which is %s%% less. It buys 600 bottles of water "
-               "(PKR 45,000, 1.60 points per PKR 1,000) before the basic tents (1.55) because the ratio is slightly higher. "
-               "After that no remaining lot fits and PKR %s is left unspent. DP gives up the bottles and buys the tents and "
-               "ten solar lanterns instead: 107 points in place of 72. The trade-off is real: the optimal plan has shelter "
-               "and light but relies on tablets, filters and 200 bottles for water. Figure 6 repeats the comparison at budgets "
-               "from PKR 50,000 to 600,000: greedy is optimal at %d of %d budgets and at worst %s%% short (PKR %s). An exact "
-               "solve takes a few milliseconds here, so DP should make the final decision."
+    s.append(P("Greedy reaches %s, which is %s%% less. It buys 600 bottles of water (PKR 45,000, 1.60 points per PKR "
+               "1,000) ahead of the basic tents (1.55) because their ratio is slightly higher. After that nothing else "
+               "fits, and PKR %s goes unspent. DP skips the bottles and buys the tents and ten solar lanterns instead, "
+               "for 107 points against 72. The optimal plan trades some bottled water for shelter and light, and relies "
+               "on tablets, filters and 200 bottles for drinking water. Figure 6 repeats the comparison "
+               "for budgets from PKR 50,000 to 600,000. Greedy is optimal at %d of the %d budgets and at worst %s%% short "
+               "(at PKR %s). An exact solve takes a few milliseconds at this size, so DP should make the final decision."
                % (pkr(at500["greedy_priority"]), at500["gap_percent"],
                   pkr(500000 - int(at500["greedy_spent_pkr"])), n_opt, len(sweep), worst_sweep["gap_percent"],
                   pkr(worst_sweep["budget_pkr"]))))
     s.append(figure("fig6_case_study_budget.png", 15,
-                    "Figure 6. The 30 case-study lots solved at different budgets. Left: total priority bought by DP and "
-                    "greedy. Right: greedy's shortfall in %%. Whether greedy is optimal depends on the exact budget; the worst "
-                    "case is %s%% at PKR %s." % (worst_sweep["gap_percent"], pkr(worst_sweep["budget_pkr"]))))
+                    "Figure 6. The 30 case-study lots solved at a range of budgets. Left: total priority bought by DP and by "
+                    "greedy. Right: greedy's shortfall in %%. Whether greedy finds the optimum depends on the exact budget; "
+                    "its worst case is %s%% at PKR %s." % (worst_sweep["gap_percent"], pkr(worst_sweep["budget_pkr"]))))
 
     # ------------------------------------------------------------------ 6
-    s.append(P("6. Conclusions: which algorithm, when", h1))
+    s.append(P("6. Which algorithm to use", h1))
     s.append(table([
         ["Situation", "Best choice", "Why (evidence)"],
         ["n up to about 15, or up to about 22 when W is too large for a table", "Exhaustive search",
@@ -371,10 +383,11 @@ def build():
         ["Real decisions (case study)", "DP, greedy as a check", "Greedy loses up to %s%% depending on the budget (Fig. 6)" % worst_sweep["gap_percent"]],
     ], [5.2 * cm, 3.4 * cm, 8.4 * cm]))
     s.append(Spacer(1, 5))
-    s.append(P("<b>Limitations.</b> Timings are for CPython on two laptops and include interpreter overhead, so constants "
-               "would be much smaller in C++; only the growth rates should be compared. The DP keeps the whole table so "
-               "that it can trace back; a one-row version would use Θ(W) memory but would need extra work to recover "
-               "the chosen items. The case-study priorities are judgement scores, not measured data."))
+    s.append(P("<b>Limitations.</b> All timings are for CPython on two laptops and include interpreter overhead. In C++ "
+               "the constants would be much smaller, so only the growth rates should be compared. Our DP keeps the whole "
+               "table so that it can trace back the chosen items. A single-row version would need only Θ(W) memory, but "
+               "recovering the items would then take extra work. The case-study priorities are our own judgement, not "
+               "measured data."))
 
     # ------------------------------------------------------------------ 7
     s.append(P("7. Contributions and reproduction", h1))
@@ -385,7 +398,7 @@ def build():
         ["Muhammad Taha (467244)", "Greedy, instance generator, experiments and graphs"],
     ], [5.2 * cm, 11.8 * cm]))
     s.append(Spacer(1, 4))
-    s.append(P("<b>Reproduction.</b> README.md gives the setup steps and the exact command for each result in this report."))
+    s.append(P("README.md has the setup steps and the exact command behind each result in this report."))
     s.append(P("<b>References.</b> [1] T. H. Cormen, C. E. Leiserson, R. L. Rivest, C. Stein, <i>Introduction to "
                "Algorithms</i>, 4th ed., MIT Press, 2022 (dynamic programming). [2] J. Kleinberg, É. Tardos, <i>Algorithm "
                "Design</i>, Pearson, 2006, §6.4 (subset sums and knapsack). [3] D. Pisinger, \"Where are the hard "
